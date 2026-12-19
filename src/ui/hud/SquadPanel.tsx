@@ -4,7 +4,6 @@ import { CHATS } from '../../game/copy';
 import { selectDerived, selectHud, useGame } from '../../game/store';
 import { useAppear } from './useAppear';
 import { worldFx } from '../../world/worldFx';
-import { Fox } from '../art/Companions';
 import { Icon } from '../Icon';
 import { tierVar } from '../format';
 
@@ -139,8 +138,8 @@ export function SquadPanel() {
                   boxShadow: `0 0 0 2px var(--stone), 0 0 0 4px ${app ? '#2a2520' : tierVar(a.tier)}`,
                 }}
               >
-                {a.id === 'ember' ? <Fox /> : <Icon name={app ? 'plus' : lab.icon} size={wide ? 26 : 20} />}
-                {wide && a.id !== 'ember' && (
+                <Icon name={`model-${a.id}`} size={d.members.length < 3 ? 40 : wide ? 30 : 28} />
+                {wide && d.members.length >= 3 && (
                   <small style={{ fontSize: 7, fontWeight: 700, letterSpacing: 0.5, lineHeight: 1 }}>
                     {a.size}
                   </small>

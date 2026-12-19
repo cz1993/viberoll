@@ -77,6 +77,11 @@
   height: 100%;
   transform-style: preserve-3d;
 }
+/* WebKit can paint the reversed face while the entire tray is being scaled. */
+.pull-card [data-inner]:not([data-front]) .result-face,
+.pull-card [data-inner][data-front] [data-back] {
+  display: none;
+}
 .pull-card .face {
   display: flex;
   flex-direction: column;
@@ -189,10 +194,11 @@
   max-height: 90px;
   aspect-ratio: 1;
 }
-.pull-art > span {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+.pull-art > .craft {
+  width: 100% !important;
+  height: auto !important;
+  aspect-ratio: 1;
+  filter: drop-shadow(0 4px 0 #080b2280);
 }
 .pull-blurb {
   font: 500 15px/1.3 var(--grotesk);

@@ -683,14 +683,14 @@ p {
 .stage[data-motion='off'] *::before,
 .stage[data-motion='off'] *::after {
   animation: none !important;
-  transition-duration: 0.01ms !important;
+  transition: none !important;
 }
 @media (prefers-reduced-motion: reduce) {
   .stage:not([data-motion='on']) *,
   .stage:not([data-motion='on']) *::before,
   .stage:not([data-motion='on']) *::after {
     animation: none !important;
-    transition-duration: 0.01ms !important;
+    transition: none !important;
   }
 }
 

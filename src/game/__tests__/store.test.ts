@@ -167,7 +167,8 @@ describe('game store', () => {
     expect(s.phase).toBe('play');
     expect(s.offline?.capped).toBe(true);
     expect(s.offline?.seconds).toBe(8 * 3600);
-    expect(s.g.compute).toBeGreaterThan(file.g.compute + 8 * 3600 * 0.4);
+    expect(s.g.compute).toBe(applyOffline(file.g, 4 * 3600).state.compute);
+    expect(s.toasts.find((t) => t.title === 'While you were away')?.sub).toContain('tokens capped at 4h');
     expect(s.toasts.find((t) => t.title === 'While you were away')?.sub).toContain('· 4 prompts banked');
     expect(s.g.banked).toBe(4);
     // A banked manual prompt works with no tokens and uses the ordinary single-pass reveal.

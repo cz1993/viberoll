@@ -422,7 +422,7 @@ function AgentDetail({ id }: { id: string }) {
             background: lab.color,
           }}
         >
-          <Icon name={lab.icon} size={44} />
+          <Icon name={`model-${a.id}`} size={68} />
           <small style={{ fontSize: 9, fontWeight: 700, lineHeight: 1 }}>{a.size}</small>
         </span>
       </div>

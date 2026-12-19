@@ -47,7 +47,7 @@ function describe(e: LogEntry): {
       if (x.kind === 'agent') {
         const a = AGENT[x.agentId];
         return {
-          icon: LABS[a.lab].icon,
+          icon: `model-${a.id}`,
           color: tierVar(a.tier),
           bg: LABS[a.lab].color + '33',
           title: `${a.name} joined`,
@@ -198,7 +198,7 @@ export function LogPanel() {
                 boxShadow: 'inset 2px 2px 0 var(--bevel-dark)',
               }}
             >
-              <Icon name={v.icon} size={16} />
+              <Icon name={v.icon} size={result ? 22 : 16} />
             </span>
             <div style={{ flex: 1, minWidth: 0 }}>
               <div

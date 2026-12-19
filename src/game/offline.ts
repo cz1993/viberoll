@@ -1,12 +1,21 @@
 // Offline progress: replay the idle part of the engine (income, maintenance, spread, events) in chunks.
 // Auto-prompt does not run while away; the fire and the slider do. Capped at awayCapS (8 h).
 // Rules 16 also banks prompts for the return.
-import { BANKED_PROMPT_AWAY_S, BANKED_PROMPTS_MAX, awayCapS, tick, type Quirk, type State } from '../engine';
+import {
+  AWAY_TOKEN_CAP_S,
+  BANKED_PROMPT_AWAY_S,
+  BANKED_PROMPTS_MAX,
+  awayCapS,
+  tick,
+  type Quirk,
+  type State,
+} from '../engine';
 
 export const OFFLINE_CHUNK_S = 5;
 export interface OfflineReport {
   seconds: number;
   capped: boolean;
+  tokenSeconds: number;
   tokens: number;
   repaired: Quirk[];
   spawned: Quirk[];
@@ -21,6 +30,7 @@ export function applyOffline(g: State, awaySeconds: number): { state: State; rep
   const report: OfflineReport = {
     seconds,
     capped: awaySeconds > cap,
+    tokenSeconds: Math.min(seconds, AWAY_TOKEN_CAP_S),
     tokens: 0,
     repaired: [],
     spawned: [],
@@ -31,12 +41,16 @@ export function applyOffline(g: State, awaySeconds: number): { state: State; rep
   if (seconds < 1) return { state: g, report };
   const start = g.compute;
   let s = g,
-    left = seconds;
-  while (left > 0) {
-    const dt = Math.min(OFFLINE_CHUNK_S, left);
-    left -= dt;
+    elapsed = 0;
+  while (elapsed < seconds) {
+    // Keep simulating repairs, events and prompt banking after the last payable second.
+    const paying = elapsed < report.tokenSeconds;
+    const end = paying ? report.tokenSeconds : seconds;
+    const dt = Math.min(OFFLINE_CHUNK_S, end - elapsed);
     const t = tick(s, dt);
+    if (!paying) t.state.compute = s.compute;
     s = t.state;
+    elapsed += dt;
     if (t.repaired) report.repaired.push(t.repaired);
     if (t.spawned?.length) report.spawned.push(...t.spawned);
     if (t.event) report.events++;

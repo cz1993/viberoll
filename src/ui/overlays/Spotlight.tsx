@@ -167,11 +167,11 @@ export function Spotlight() {
                   border: `3px solid ${LABS[spA.lab].color}`,
                 }}
               >
-                <Icon name={LABS[spA.lab].icon} size={64} />
+                <Icon name={`model-${spA.id}`} size={88} />
                 <small style={{ fontSize: 11, fontWeight: 700, lineHeight: 1 }}>{spA.size}</small>
               </span>
             ) : (
-              <Icon name={spR ? spR.art : spN ? spN.art : 'sparkles'} size={90} />
+              <Icon name={spR ? spR.art : spN ? spN.art : 'sparkles'} size={108} />
             )}
           </span>
           <span className="px" style={{ fontSize: 15, lineHeight: 1.6, color }}>

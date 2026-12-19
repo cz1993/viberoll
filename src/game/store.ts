@@ -79,10 +79,11 @@ import type { Banner, EventCard, LogEntry, Reward, Say, Toast } from './feed';
 import { setSoundEnabled, sfx } from '../audio/sfx';
 import { tierRamp } from '../world/pixelfx';
 import { worldFx } from '../world/worldFx';
-import { clusterOf, posOf } from '../world/pos';
+import { clusterOf, pullDestination } from '../world/pos';
 import { celebrateSet } from '../world/celebrate';
 import { animateAll, animateSel, motionOff, shakeStage, stageEl } from '../ui/anim';
 import { fmtC } from '../ui/format';
+import { repeatsOnly, repeatSummary } from './pulls';
 import { applyOffline, type OfflineReport } from './offline';
 import { browserStorage, clearSave, loadSave, writeSave, type SaveStorage } from './save';
 
@@ -138,6 +139,7 @@ export interface GameStore {
   sound: boolean;
   /** Reduced motion: true/false from the player's toggle, null = follow the OS. */
   reduceMotion: boolean | null;
+  skipRepeats: boolean;
   /** Engine clock in ms-equivalent wall time for UI timers (advances with ticks). */
   now: number;
   hudSeen: string[];
@@ -225,6 +227,8 @@ export interface GameStore {
   selectTree(id: string | null): void;
   toggleSound(): void;
   toggleMotion(): void;
+  toggleSkipRepeats(): void;
+  skipRepeatReveal(): void;
   setDemo(x: number): void;
   /** Queue a bubble line; a lesson goes ahead of waiting chatter and is never dropped. */
   say(who: string, text: string, lesson?: boolean): void;
@@ -512,7 +516,7 @@ export const useGame = create<GameStore>((set, get) => {
     for (const x of r.results) {
       if (x.kind === 'discovery')
         lands.push({
-          at: posOf(g, x.id),
+          at: pullDestination(g, x),
           color: TIER[x.tier].color,
           text: `+${fmtC(x.insight)}`,
           pop: `[data-pin="${x.id}"] [data-pin-inner]`,
@@ -521,7 +525,7 @@ export const useGame = create<GameStore>((set, get) => {
         });
       else if (x.kind === 'leak')
         lands.push({
-          at: x.quirk.at,
+          at: pullDestination(g, x),
           color: '#ff8a80',
           text: `+${x.quirk.e} debt`,
           pop: `[data-quirk="${x.quirk.id}"] [data-quirk-inner]`,
@@ -529,7 +533,7 @@ export const useGame = create<GameStore>((set, get) => {
         });
       else if (x.kind === 'relic')
         lands.push({
-          at: [720, 392],
+          at: pullDestination(g, x),
           color: TIER.mythic.color,
           text: `+${fmtC(x.insight)}`,
           pop: `[data-relic="${x.id}"] [data-pin-inner]`,
@@ -538,7 +542,7 @@ export const useGame = create<GameStore>((set, get) => {
         });
       else if (x.kind === 'refine')
         lands.push({
-          at: x.id ? posOf(g, x.id) : [720, 392],
+          at: pullDestination(g, x),
           color: TIER[x.upgraded && x.toGrade ? x.toGrade : x.tier].color,
           tier: x.upgraded && x.toGrade ? x.toGrade : x.tier,
           text:
@@ -737,6 +741,7 @@ export const useGame = create<GameStore>((set, get) => {
     demo: 1,
     sound: true,
     reduceMotion: null,
+    skipRepeats: false,
     now: 0,
     hudSeen: [],
     tutorialStep: 0,
@@ -777,7 +782,7 @@ export const useGame = create<GameStore>((set, get) => {
       worldFx.reset();
       const file = loadSave(storage);
       if (!file) {
-        set({ storage, g: createState('fresh', randomSeed()), phase: 'boot' });
+        set({ storage, g: createState('fresh', randomSeed()), phase: 'boot', skipRepeats: false });
         return;
       }
       const away = (Date.now() - file.savedAt) / 1000;
@@ -792,6 +797,7 @@ export const useGame = create<GameStore>((set, get) => {
         hudSeen: file.hudSeen,
         sound: file.sound,
         reduceMotion: file.reduceMotion ?? null,
+        skipRepeats: file.skipRepeats ?? false,
         tutorialDone: file.tutorialDone,
         // A saved prompt has already landed. Its transient tray is never replayed.
         tutorialStep: file.tutorialDone
@@ -821,7 +827,7 @@ export const useGame = create<GameStore>((set, get) => {
         pushLog({ type: 'offline', seconds: report.seconds, tokens: report.tokens });
         get().toast(
           'While you were away',
-          `${h ? `${h}h ` : ''}${m}m · ${report.tokens >= 0 ? '+' : ''}${Math.round(report.tokens)} tokens${report.spawned.length ? ` · ${report.spawned.length} hallucinations spread` : ''}${report.repaired.length ? ` · ${report.repaired.length} fixed` : ''}${report.capped ? ' · capped at 8h' : ''}${report.banked ? ` · ${report.banked} prompts banked` : ''}`,
+          `${h ? `${h}h ` : ''}${m}m · ${report.tokens >= 0 ? '+' : ''}${Math.round(report.tokens)} tokens${report.spawned.length ? ` · ${report.spawned.length} hallucinations spread` : ''}${report.repaired.length ? ` · ${report.repaired.length} fixed` : ''}${report.tokenSeconds < report.seconds ? ` · tokens capped at ${report.tokenSeconds / 3600}h` : ''}${report.banked ? ` · ${report.banked} prompts banked` : ''}`,
           '#ffcf77',
         );
       }
@@ -881,6 +887,7 @@ export const useGame = create<GameStore>((set, get) => {
         hudReleased: true,
         sound: s.sound,
         reduceMotion: s.reduceMotion,
+        skipRepeats: s.skipRepeats,
         tutorialDone: s.tutorialDone,
         tutorialStep: s.tutorialStep,
         tutStokes: s.tutStokes,
@@ -1045,6 +1052,10 @@ export const useGame = create<GameStore>((set, get) => {
         sfx('press');
         get().tutHit('prompt');
       }
+      if (s.skipRepeats && s.tutorialDone && repeatsOnly(r.results)) {
+        get().skipRepeatReveal();
+        return r;
+      }
       worldFx.castFx(r.results, r.passes ?? 1);
       sfx('whoosh');
       worldFx.boil(900);
@@ -1056,6 +1067,21 @@ export const useGame = create<GameStore>((set, get) => {
           else get().finishReveal();
         }, 720);
       return r;
+    },
+    skipRepeatReveal() {
+      const { reveal: rv, toasts: earlier } = get();
+      if (!rv || !repeatsOnly(rv.results)) return;
+      get().finishReveal();
+      if (!rv.auto) {
+        const passes = rv.passes > 1 ? ' · ' + rv.passes + ' passes' : '';
+        const target = rv.target === 'any' ? '' : rv.hit ? ' · target hit' : ' · target missed';
+        // Only the latest notice is visible. Keep this pull's facet and omen news in it.
+        const lines = [repeatSummary(rv.results)];
+        for (const t of get().toasts) {
+          if (!earlier.includes(t)) lines.push(t.title + ' · ' + t.sub);
+        }
+        get().toast('No new finds' + passes + target, lines.join('\n'), '#a7edda');
+      }
     },
     finishReveal() {
       const s = get(),
@@ -1431,6 +1457,10 @@ export const useGame = create<GameStore>((set, get) => {
       setSoundEnabled(on);
       set({ sound: on });
       if (on) sfx('blip');
+      get().save();
+    },
+    toggleSkipRepeats() {
+      set({ skipRepeats: !get().skipRepeats });
       get().save();
     },
     toggleMotion() {

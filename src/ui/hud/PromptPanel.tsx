@@ -40,7 +40,7 @@ export function PromptPanel() {
   const banked = (g.banked ?? 0) > 0;
   const can = (banked || g.compute >= d.passCost) && !g.review && !reveal;
   const sub = banked
-    ? `banked ×${g.banked} · free`
+    ? `banked ×${g.banked} · free single${target !== 'any' ? ' · Until saved' : ''}`
     : (target !== 'any'
         ? `until ${TIER[target].label}+ · up to ${amt(d.passCost * g.budget, hud)}`
         : `${nM > 1 ? `${nM} models sample` : `${d.members[0].agent.short} samples reality`} · ${amt(d.passCost, hud)}`) +
@@ -83,6 +83,8 @@ export function PromptOptions() {
   const g = useGame((s) => s.g);
   const d = useGame(selectDerived);
   const hud = useGame(selectHud);
+  const skip = useGame((s) => s.skipRepeats);
+  const canSkip = useGame((s) => s.tutorialDone);
   const freshS = useAppear('stop', hud.stop);
   const target: Target = d.stopUnlocked ? g.target : 'any';
   const targets: Target[] = ['any', 'common', 'rare', 'ssr', 'legendary', 'mythic'];
@@ -166,6 +168,19 @@ export function PromptOptions() {
             })}
           </div>
         </div>
+      )}
+      {canSkip && (
+        <button
+          className="repeat-option"
+          type="button"
+          aria-pressed={skip}
+          title="Skip the reveal when there are no new artifacts, relics or models. All rewards still count."
+          onClick={() => useGame.getState().toggleSkipRepeats()}
+        >
+          <span className="check-slot">{skip && <Icon name="check" size={16} />}</span>
+          Skip repeat pulls
+          <span>Keep all rewards</span>
+        </button>
       )}
       {(hud.auto || hud.quant) && (
         <div

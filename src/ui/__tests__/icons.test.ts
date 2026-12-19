@@ -5,9 +5,8 @@ import * as ENGINE from '../../engine';
 import paths from '../icon-paths.json';
 
 const NAMES = new Set(Object.keys(paths as Record<string, string>));
-const isGlyph = (v: unknown): v is string => typeof v === 'string' && !v.startsWith('el:');
 
-/** Every `icon` / `art` string anywhere in the engine's exported content tables. */
+/** Every `icon` string anywhere in the engine's exported content tables. */
 function contentIcons(): { where: string; name: string }[] {
   const out: { where: string; name: string }[] = [];
   const seen = new Set<unknown>();
@@ -15,7 +14,7 @@ function contentIcons(): { where: string; name: string }[] {
     if (depth > 6 || !v || typeof v !== 'object' || seen.has(v)) return;
     seen.add(v);
     for (const [k, x] of Object.entries(v as Record<string, unknown>)) {
-      if ((k === 'icon' || k === 'art') && isGlyph(x)) out.push({ where: `${where}.${k}`, name: x });
+      if (k === 'icon' && typeof x === 'string') out.push({ where: `${where}.${k}`, name: x });
       else walk(`${where}.${k}`, x, depth + 1);
     }
   };
@@ -55,49 +54,5 @@ describe('icon names', () => {
     expect(found.length).toBeGreaterThan(20);
     const missing = found.filter((x) => !NAMES.has(x.name));
     expect([...new Set(missing.map((x) => `${x.where.replace(/.*\/src\//, '')}: ${x.name}`))]).toEqual([]);
-  });
-});
-
-// Shared glyphs are allowed only for these continuations of the same craft or idea.
-const LINEAGES = [
-  ['charcoal', 'coke'], // carbon fuel
-  ['ember', 'furnace'], // controlled heat
-  ['torch', 'gaslight'], // carried flame → piped light
-  ['ochre', 'fresco'], // pigment painting
-  ['syntax', 'translator'], // language structure
-  ['pottery', 'porcelain'], // fired vessels
-  ['kiln', 'blast'], // high-temperature furnaces
-  ['glyph', 'papyrus'], // written script
-  ['library', 'worldwiki'], // collected knowledge
-];
-
-describe('artifact identity', () => {
-  it.each([0, 1, 2, 3])('has a different glyph for every artifact in age %i', (age) => {
-    const nodes = ENGINE.NODES.filter((n) => n.age === age);
-    expect(new Set(nodes.map((n) => n.art)).size).toBe(nodes.length);
-  });
-  it('shares glyphs across ages only within documented lineages', () => {
-    const groups = new Map<string, string[]>();
-    for (const n of ENGINE.NODES) groups.set(n.art, [...(groups.get(n.art) ?? []), n.id]);
-    const shared = [...groups.values()].filter((ids) => ids.length > 1);
-    expect(shared).toEqual(LINEAGES);
-    // Different names must not hide identical path data either.
-    const glyphs = ENGINE.NODES.filter((n) => isGlyph(n.art));
-    for (const n of glyphs)
-      for (const other of glyphs)
-        if (n.art !== other.art)
-          expect(paths[n.art as keyof typeof paths]).not.toBe(paths[other.art as keyof typeof paths]);
-  });
-  it('gives every anachronism an exclusive original glyph', () => {
-    const arts = ENGINE.RELICS.map((r) => r.art);
-    expect(new Set(arts).size).toBe(8);
-    for (const relic of ENGINE.RELICS) {
-      expect(relic.art).toBe(`relic-${relic.id}`);
-      expect(ENGINE.NODES.some((n) => n.art === relic.art)).toBe(false);
-      const path = paths[relic.art as keyof typeof paths];
-      expect(path).toMatch(/^(M\d+ \d+h\d+v\d+h-\d+z ?)+$/);
-      for (const value of path.match(/\d+/g)!) expect(Number(value) % 2).toBe(0);
-      expect(Object.entries(paths).filter(([, d]) => d === path)).toHaveLength(1);
-    }
   });
 });

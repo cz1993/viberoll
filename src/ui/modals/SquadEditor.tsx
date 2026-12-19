@@ -36,19 +36,20 @@ export function SquadEditor() {
     <>
       <div className="backdrop" onClick={closeAll} style={{ background: '#0a0807b0' }} />
       <section
-        className="slab"
+        className="slab squad-editor"
         style={{
           position: 'absolute',
           left: 24,
           bottom: 22,
-          width: 680,
+          maxHeight: 843,
+          overflowY: 'auto',
           padding: 20,
           display: 'flex',
           flexDirection: 'column',
           gap: 12,
         }}
       >
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <div className="squad-heading">
           <span className="px" style={{ fontSize: 11, color: 'var(--gold)' }}>
             SQUAD
           </span>
@@ -61,7 +62,7 @@ export function SquadEditor() {
             ? `Slot ${sel + 1} selected. Tap a model on the bench to put it there.`
             : 'Tap a slot, then a model. Or drag a model onto a slot.'}
         </p>
-        <div style={{ display: 'flex', gap: 10, paddingTop: 8 }}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, paddingTop: 8 }}>
           {d.members.map((m, i) => {
             const app = m.agent.id === 'apprentice',
               a = m.agent,
@@ -109,7 +110,7 @@ export function SquadEditor() {
                     boxShadow: `0 0 0 2px var(--stone),0 0 0 4px ${color}`,
                   }}
                 >
-                  <Icon name={lab.icon} size={24} />
+                  <Icon name={`model-${a.id}`} size={38} />
                   <small style={{ fontSize: 7, fontWeight: 700, lineHeight: 1 }}>{a.size}</small>
                 </button>
                 <span style={{ fontSize: 10, color: 'var(--text)', whiteSpace: 'nowrap', marginTop: 3 }}>
@@ -198,7 +199,7 @@ export function SquadEditor() {
         <div style={{ fontSize: 10, letterSpacing: 1.5, color: 'var(--text-muted)', marginTop: 4 }}>
           BENCH · {bench.length}
         </div>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0,1fr))', gap: 8 }}>
+        <div className="squad-bench">
           {bench.map((id) => {
             const a = AGENT[id],
               lab = LABS[a.lab],
@@ -222,8 +223,8 @@ export function SquadEditor() {
               >
                 <span
                   style={{
-                    width: 42,
-                    height: 42,
+                    width: 50,
+                    height: 50,
                     flexShrink: 0,
                     display: 'flex',
                     flexDirection: 'column',
@@ -235,7 +236,7 @@ export function SquadEditor() {
                     boxShadow: `0 0 0 2px var(--stone),0 0 0 4px ${color}`,
                   }}
                 >
-                  <Icon name={lab.icon} size={20} />
+                  <Icon name={`model-${a.id}`} size={38} />
                   <small style={{ fontSize: 6, fontWeight: 700, lineHeight: 1 }}>{a.size}</small>
                 </span>
                 <span
@@ -248,13 +249,13 @@ export function SquadEditor() {
                     marginLeft: 4,
                   }}
                 >
-                  <span style={{ fontSize: 11, color: 'var(--text)' }}>
+                  <span style={{ fontSize: 14, fontWeight: 700, color: 'var(--text)' }}>
                     {a.name}{' '}
-                    <small style={{ fontSize: 9, color }}>
+                    <small style={{ fontSize: 11, color }}>
                       · {TIER[a.tier].label} · bench {benchOf(g, a.id)}
                     </small>
                   </span>
-                  <span style={{ fontSize: 9, lineHeight: 1.4, color: 'var(--text-sec)' }}>
+                  <span style={{ fontSize: 12, lineHeight: 1.4, color: 'var(--text-sec)' }}>
                     {a.skillText}
                   </span>
                 </span>

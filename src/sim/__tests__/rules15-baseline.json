@@ -79,7 +79,7 @@
         "stokeRate": 0.5,
         "idleAfterAuto": true
       },
-      "sha256": "2ded01f9a6fb64c339b1c33edd2a102dcbfad9d2d9816617a34bb306efa1683e"
+      "sha256": "419be0c7c149a0ecce4bd6e6ef6daf382f18503e08d09a9665644bc125cc50da"
     },
     {
       "schedule": "commuter",
@@ -89,7 +89,7 @@
         "stokeRate": 0.5,
         "idleAfterAuto": true
       },
-      "sha256": "e312bd745aa92b489f406c03762746182a9feea3ebe566e1ba65442e1accba62"
+      "sha256": "a29f0e6e49e2a412c7d13547a554d6d0d0936afd6675f6fbb5d2d2ef89eaa60f"
     },
     {
       "schedule": "once-a-day",
@@ -99,7 +99,7 @@
         "stokeRate": 0.5,
         "idleAfterAuto": true
       },
-      "sha256": "7446248cd2512d541cbb556d0dc19414c7ea02d4a70fb1878ae75342845a863a"
+      "sha256": "4eabb1398bf764f27b5f2cf65a02731dcaa360d45f9f0e77cbc9bed507e243df"
     },
     {
       "schedule": "once-a-day",
@@ -109,7 +109,7 @@
         "stokeRate": 0.5,
         "idleAfterAuto": true
       },
-      "sha256": "3e578e3914e10871ddb79afaeb4600e1935700bd6f509efac5e75e0b4bc0d4ce"
+      "sha256": "33f03f6c9c27939487f109c73871dcc6dd53e3ea7afb3112451d43a3a578da03"
     }
   ]
 }

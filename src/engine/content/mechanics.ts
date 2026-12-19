@@ -164,7 +164,9 @@ export const LEARNING_WINDOW_S = 300;
 
 /** Rules 16, approved by the owner on 2026-10-25 (report item 8, option 2): one banked prompt
  *  per BANKED_PROMPT_AWAY_S away, holding at most BANKED_PROMPTS_MAX; each plays as a free single-pass manual
- *  prompt outside the stop rule. The offline cap stays at eight hours for every rules version. */
+ *  prompt outside the stop rule. Banking and maintenance keep the eight-hour replay window. */
 export const BANKED_PROMPT_AWAY_S = 7200;
 export const BANKED_PROMPTS_MAX = 4;
 export const AWAY_CAP_BASE_S = 28800;
+/** Time away that can increase the token balance, including fire and event payouts. */
+export const AWAY_TOKEN_CAP_S = 4 * 3600;

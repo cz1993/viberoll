@@ -29,7 +29,7 @@ export interface Node {
   art: string;
   blurb: string;
   set: SetId;
-  /** Age of Era 0 the artifact belongs to (0 stone, 1 brass & paper). */
+  /** Age of Era 0 the artifact belongs to (0 stone, 1 brass, 2 terminal, 3 glass). */
   age: number;
 }
 export type NodeId = string;
@@ -302,9 +302,8 @@ const n = (
   req: string[],
   ctx: string[],
   fx: Fx,
-  art: string,
   blurb: string,
-): Node => ({ id, name, tier, branch, ch, req, ctx, fx, art, blurb, set: SET_OF[id], age: 0 });
+): Node => ({ id, name, tier, branch, ch, req, ctx, fx, art: `item-${id}`, blurb, set: SET_OF[id], age: 0 });
 
 const n1 = (
   id: string,
@@ -315,9 +314,8 @@ const n1 = (
   req: string[],
   ctx: string[],
   fx: Fx,
-  art: string,
   blurb: string,
-): Node => ({ ...n(id, name, tier, branch, ch, req, ctx, fx, art, blurb), age: 1 });
+): Node => ({ ...n(id, name, tier, branch, ch, req, ctx, fx, blurb), age: 1 });
 const n2 = (
   id: string,
   name: string,
@@ -327,9 +325,8 @@ const n2 = (
   req: string[],
   ctx: string[],
   fx: Fx,
-  art: string,
   blurb: string,
-): Node => ({ ...n(id, name, tier, branch, ch, req, ctx, fx, art, blurb), age: 2 });
+): Node => ({ ...n(id, name, tier, branch, ch, req, ctx, fx, blurb), age: 2 });
 const n3 = (
   id: string,
   name: string,
@@ -339,9 +336,8 @@ const n3 = (
   req: string[],
   ctx: string[],
   fx: Fx,
-  art: string,
   blurb: string,
-): Node => ({ ...n(id, name, tier, branch, ch, req, ctx, fx, art, blurb), age: 3 });
+): Node => ({ ...n(id, name, tier, branch, ch, req, ctx, fx, blurb), age: 3 });
 export const NODES: readonly Node[] = [
   n(
     'stone',
@@ -352,7 +348,6 @@ export const NODES: readonly Node[] = [
     [],
     [],
     { insightPct: 0.05 },
-    'diamond-gem',
     'An ordinary sharp edge. Everything starts somewhere.',
   ),
   n(
@@ -364,7 +359,6 @@ export const NODES: readonly Node[] = [
     ['stone'],
     [],
     { insightPct: 0.1 },
-    'zap',
     'Strike stone with stone. Shape the edge.',
   ),
   n(
@@ -376,7 +370,6 @@ export const NODES: readonly Node[] = [
     [],
     [],
     { income: 1 },
-    'drop',
     'What the lightning left behind.',
   ),
   n(
@@ -388,7 +381,6 @@ export const NODES: readonly Node[] = [
     ['charcoal', 'fiber'],
     [],
     { income: 3 },
-    'fire',
     'Fire on demand, not by luck.',
   ),
   n(
@@ -400,7 +392,6 @@ export const NODES: readonly Node[] = [
     ['ember'],
     [],
     { incomePct: 0.25, guard: 0.1 },
-    'sun',
     'A circle of stones. A place to return to.',
   ),
   n(
@@ -412,7 +403,6 @@ export const NODES: readonly Node[] = [
     ['ember'],
     [],
     { income: 1 },
-    'lightbulb',
     'Fire you can carry. The night shrinks.',
   ),
   n(
@@ -424,7 +414,6 @@ export const NODES: readonly Node[] = [
     ['torch'],
     [],
     { autoPct: 0.1 },
-    'wind',
     'Long-distance messaging. Latency: one hill.',
   ),
   n(
@@ -436,7 +425,6 @@ export const NODES: readonly Node[] = [
     ['torch', 'cordage'],
     [],
     { income: 2, guard: 0.05 },
-    'package',
     'Carry a spark in a leaf. Light anywhere.',
   ),
   n(
@@ -448,7 +436,6 @@ export const NODES: readonly Node[] = [
     ['fiber'],
     [],
     { incomePct: 0.08 },
-    'link',
     'Twist fiber into strength.',
   ),
   n(
@@ -460,7 +447,6 @@ export const NODES: readonly Node[] = [
     ['flint', 'cordage'],
     [],
     { insightPct: 0.1 },
-    'sword',
     'Point, shaft, binding. Reach.',
   ),
   n(
@@ -472,7 +458,6 @@ export const NODES: readonly Node[] = [
     ['flint'],
     [],
     { catch: 0.05 },
-    'tool-case',
     'One tool for everything. Badly.',
   ),
   n(
@@ -484,7 +469,6 @@ export const NODES: readonly Node[] = [
     ['cordage', 'spear'],
     [],
     { incomePct: 0.15 },
-    'feather',
     'Clothes that fit. Winter, solved-ish.',
   ),
   n(
@@ -496,7 +480,6 @@ export const NODES: readonly Node[] = [
     [],
     [],
     { incomePct: 0.1 },
-    'tree',
     'Strands that bend instead of break.',
   ),
   n(
@@ -508,7 +491,6 @@ export const NODES: readonly Node[] = [
     ['fiber'],
     [],
     { incomePct: 0.1 },
-    'leaf',
     'Seeds that fall can be gathered.',
   ),
   n(
@@ -520,7 +502,6 @@ export const NODES: readonly Node[] = [
     ['cordage'],
     [],
     { income: 1 },
-    'fish',
     'A fence the fish forget to avoid.',
   ),
   n(
@@ -532,7 +513,6 @@ export const NODES: readonly Node[] = [
     ['hearth', 'hunt'],
     [],
     { slots: 1 },
-    'mug',
     'More calories, bigger brains. +1 context slot.',
   ),
   n(
@@ -544,7 +524,6 @@ export const NODES: readonly Node[] = [
     ['seeds', 'cooking'],
     [],
     { incomePct: 0.4 },
-    'tree-pine',
     'Plant on purpose. Harvest on schedule.',
   ),
   n(
@@ -556,7 +535,6 @@ export const NODES: readonly Node[] = [
     ['cultivation'],
     [],
     { incomePct: 0.3, tilt: 0.03 },
-    'waves',
     'Guide the river where it is needed.',
   ),
   n(
@@ -568,7 +546,6 @@ export const NODES: readonly Node[] = [
     [],
     [],
     { luck: 0.1 },
-    'colors-swatch',
     'Red earth. Useless, until it is not.',
   ),
   n(
@@ -580,7 +557,6 @@ export const NODES: readonly Node[] = [
     ['ochre'],
     [],
     { luck: 0.08 },
-    'image',
     'I was here. Signed, a hand.',
   ),
   n(
@@ -592,7 +568,6 @@ export const NODES: readonly Node[] = [
     ['stone'],
     [],
     { luck: 0.06 },
-    'coins',
     'Pretty, useless, and suddenly valuable.',
   ),
   n(
@@ -604,7 +579,6 @@ export const NODES: readonly Node[] = [
     ['flint', 'ochre'],
     [],
     { jackpot: 0.2 },
-    'human',
     'Small, round, and somehow important.',
   ),
   n(
@@ -616,7 +590,6 @@ export const NODES: readonly Node[] = [
     ['stone'],
     [],
     { autoPct: 0.1 },
-    'music',
     'Five holes. A rhythm for work.',
   ),
   n(
@@ -628,7 +601,6 @@ export const NODES: readonly Node[] = [
     ['syntax'],
     [],
     { guard: 0.25 },
-    'star',
     'A story that holds the group together.',
   ),
   n(
@@ -640,7 +612,6 @@ export const NODES: readonly Node[] = [
     ['flint'],
     [],
     { insightPct: 0.08 },
-    'hash',
     'Notches on bone. Memory outside the head.',
   ),
   n(
@@ -652,7 +623,6 @@ export const NODES: readonly Node[] = [
     ['stone'],
     [],
     { insightPct: 0.06 },
-    'blocks',
     'One pebble per goat. Do not shake the bag.',
   ),
   n(
@@ -664,7 +634,6 @@ export const NODES: readonly Node[] = [
     ['tally'],
     ['tally', 'syntax'],
     { insightPct: 0.2 },
-    'hand',
     'Group by ten. Count further with less memory.',
   ),
   n(
@@ -676,7 +645,6 @@ export const NODES: readonly Node[] = [
     ['tally'],
     [],
     { insightPct: 0.1 },
-    'moon',
     'Thirty notches, then the moon starts over.',
   ),
   n(
@@ -688,7 +656,6 @@ export const NODES: readonly Node[] = [
     ['cordage', 'tally'],
     [],
     { refine: 0.5 },
-    'git-merge',
     'Data storage, knot-based. Read with fingers.',
   ),
   n(
@@ -700,7 +667,6 @@ export const NODES: readonly Node[] = [
     ['base10'],
     [],
     { catch: 0.05 },
-    'scale',
     'Everything is now exactly one rod long.',
   ),
   n(
@@ -712,7 +678,6 @@ export const NODES: readonly Node[] = [
     [],
     [],
     { tilt: 0.02 },
-    'human-arms-up',
     'Point, wave, glare. The first API.',
   ),
   n(
@@ -724,7 +689,6 @@ export const NODES: readonly Node[] = [
     ['hunt'],
     [],
     { tilt: 0.03 },
-    'comment',
     'Mah. Kaa. Ugg. Meaning, roughly.',
   ),
   n(
@@ -736,7 +700,6 @@ export const NODES: readonly Node[] = [
     ['words'],
     [],
     { tilt: 0.08 },
-    'languages',
     'Who did what to whom. Fewer misunderstandings.',
   ),
   n(
@@ -748,7 +711,6 @@ export const NODES: readonly Node[] = [
     ['words'],
     [],
     { tilt: 0.03 },
-    'notebook',
     'One of the two hard problems. Already.',
   ),
   n(
@@ -760,7 +722,6 @@ export const NODES: readonly Node[] = [
     ['music', 'words'],
     [],
     { autoPct: 0.1 },
-    'drum',
     'Lift on the beat. Nobody drops the mammoth.',
   ),
   n(
@@ -772,7 +733,6 @@ export const NODES: readonly Node[] = [
     ['syntax'],
     [],
     { insightPct: 0.15, guard: 0.05 },
-    'book-open',
     'Compression for knowledge. Lossy, but it travels.',
   ),
   n(
@@ -784,7 +744,6 @@ export const NODES: readonly Node[] = [
     ['cordage'],
     [],
     { guard: 0.1 },
-    'home',
     'A roof against the rain.',
   ),
   n(
@@ -796,7 +755,6 @@ export const NODES: readonly Node[] = [
     ['spear'],
     ['spear', 'hearth'],
     { agents: 1 },
-    'target',
     'Many hands, one plan. +1 squad slot.',
   ),
   n(
@@ -808,7 +766,6 @@ export const NODES: readonly Node[] = [
     ['hunt'],
     [],
     { catch: 0.08 },
-    'dog',
     'A watchful friend at the edge of the fire.',
   ),
   n(
@@ -820,7 +777,6 @@ export const NODES: readonly Node[] = [
     ['hearth'],
     [],
     { guard: 0.05 },
-    'tent',
     'Everyone faces the fire. And each other.',
   ),
   n(
@@ -832,7 +788,6 @@ export const NODES: readonly Node[] = [
     ['beads'],
     [],
     { agentDrop: 0.25 },
-    'gift',
     'I give you a bead, you owe me forever.',
   ),
   n(
@@ -844,21 +799,9 @@ export const NODES: readonly Node[] = [
     ['story', 'shelter'],
     [],
     { catch: 0.08 },
-    'teach',
     'Code review, but for decisions.',
   ),
-  n(
-    'clay',
-    'Clay vessel',
-    'common',
-    'Matter',
-    4,
-    ['hearth'],
-    [],
-    { income: 1 },
-    'box',
-    'Earth that holds water.',
-  ),
+  n('clay', 'Clay vessel', 'common', 'Matter', 4, ['hearth'], [], { income: 1 }, 'Earth that holds water.'),
   n(
     'pottery',
     'Fired pottery',
@@ -868,7 +811,6 @@ export const NODES: readonly Node[] = [
     ['clay', 'hearth'],
     [],
     { incomePct: 0.2 },
-    'potion',
     'Heat turns earth into stone you can shape.',
   ),
   n(
@@ -880,7 +822,6 @@ export const NODES: readonly Node[] = [
     ['pottery'],
     [],
     { incomePct: 0.15 },
-    'factory',
     'A fire with walls. Hotter, steadier, smokier.',
   ),
   n(
@@ -892,7 +833,6 @@ export const NODES: readonly Node[] = [
     ['pottery'],
     [],
     { catch: 0.05 },
-    'el:Cu:29',
     'Element 29. Green stone that bleeds metal.',
   ),
   n(
@@ -904,7 +844,6 @@ export const NODES: readonly Node[] = [
     ['copper'],
     [],
     { catch: 0.05 },
-    'el:Sn:50',
     'Element 50. Soft, until it is mixed.',
   ),
   n(
@@ -916,7 +855,6 @@ export const NODES: readonly Node[] = [
     ['copper'],
     [],
     { income: 3 },
-    'thermometer',
     'Rocks melt if you insist.',
   ),
   n(
@@ -928,7 +866,6 @@ export const NODES: readonly Node[] = [
     [],
     ['flint', 'ochre', 'charcoal'],
     { insightPct: 0.5, tilt: 0.05, keepContext: true },
-    'spray-image',
     'The first external memory. If reality collapses, the cave remembers.',
   ),
   n(
@@ -940,7 +877,6 @@ export const NODES: readonly Node[] = [
     ['base10'],
     [],
     { insightPct: 9 },
-    'circle',
     'Nothing, written down. Every calculation ×10.',
   ),
   n(
@@ -952,7 +888,6 @@ export const NODES: readonly Node[] = [
     ['cooking', 'hunt'],
     [],
     { incomePct: 0.3 },
-    'trophy',
     'Everyone eats. Everyone remembers who brought the mammoth.',
   ),
   n(
@@ -964,7 +899,6 @@ export const NODES: readonly Node[] = [
     ['shelter'],
     ['shelter', 'cultivation', 'pottery'],
     { agents: 2, slots: 1 },
-    'building-community',
     'Strangers become neighbours. +2 squad slots, +1 context slot.',
   ),
   n(
@@ -976,7 +910,6 @@ export const NODES: readonly Node[] = [
     ['shelter'],
     ['calendar', 'circle'],
     { tilt: 0.06 },
-    'buildings',
     'Rocks, but on purpose. The sun agrees.',
   ),
   n(
@@ -988,7 +921,6 @@ export const NODES: readonly Node[] = [
     ['gifts', 'beads'],
     [],
     { agentDrop: 0.5 },
-    'shuffle',
     'Your beads, their obsidian. Ideas travel with them.',
   ),
   n(
@@ -1000,7 +932,6 @@ export const NODES: readonly Node[] = [
     [],
     ['copper', 'tin', 'hearth'],
     { income: 10, catch: 0.1 },
-    'tools',
     'Two weak metals, one strong age.',
   ),
   n(
@@ -1012,7 +943,6 @@ export const NODES: readonly Node[] = [
     ['calendar', 'base10'],
     [],
     { insightPct: 0.4 },
-    'globe',
     'The stars repeat. Write it down. Predict the floods.',
   ),
   n(
@@ -1024,7 +954,6 @@ export const NODES: readonly Node[] = [
     ['tally', 'stencil', 'naming'],
     [],
     { insightPct: 2, tilt: 0.05 },
-    'script',
     'Marks that mean words. Memory that outlives you.',
   ),
   n(
@@ -1036,7 +965,6 @@ export const NODES: readonly Node[] = [
     ['pottery'],
     ['copper', 'cordage'],
     { incomePct: 1, autoPct: 0.3 },
-    'settings-cog',
     'Round, at last. Not triangular. Not square.',
   ),
 
@@ -1050,7 +978,6 @@ export const NODES: readonly Node[] = [
     [],
     [],
     { insightPct: 0.08 },
-    'clipboard',
     'Wet clay remembers what you tell it. For a while.',
   ),
   n1(
@@ -1062,7 +989,6 @@ export const NODES: readonly Node[] = [
     [],
     [],
     { insightPct: 0.06 },
-    'pencil',
     'A cut reed. The first keyboard.',
   ),
   n1(
@@ -1074,7 +1000,6 @@ export const NODES: readonly Node[] = [
     ['tablet'],
     ['tablet', 'stylus'],
     { tilt: 0.08, insightPct: 0.1 },
-    'letter-a',
     'Twenty-odd marks. Every word, ever.',
   ),
   n1(
@@ -1086,7 +1011,6 @@ export const NODES: readonly Node[] = [
     ['tablet'],
     [],
     { refine: 0.3 },
-    'script',
     'Lighter than clay. Burns, unfortunately.',
   ),
   n1(
@@ -1098,7 +1022,6 @@ export const NODES: readonly Node[] = [
     ['alphabet', 'paper'],
     ['alphabet', 'paper', 'screw'],
     { insightPct: 0.6, refine: 1 },
-    'archive',
     'Say it once, a thousand times. The marginal cost of an idea falls to ink.',
   ),
   n1(
@@ -1110,7 +1033,6 @@ export const NODES: readonly Node[] = [
     [],
     [],
     { income: 2 },
-    'fire',
     'A fire with a chimney and ambitions.',
   ),
   n1(
@@ -1122,7 +1044,6 @@ export const NODES: readonly Node[] = [
     ['furnace'],
     [],
     { catch: 0.06, income: 2 },
-    'el:Fe:26',
     'Element 26. Harder than bronze, fussier to make.',
   ),
   n1(
@@ -1134,7 +1055,6 @@ export const NODES: readonly Node[] = [
     ['furnace', 'iron'],
     [],
     { income: 6 },
-    'factory',
     'Air forced in. Metal pours out.',
   ),
   n1(
@@ -1146,7 +1066,6 @@ export const NODES: readonly Node[] = [
     ['blast'],
     [],
     { incomePct: 0.25 },
-    'drop',
     'Coal with the smoke baked out.',
   ),
   n1(
@@ -1158,7 +1077,6 @@ export const NODES: readonly Node[] = [
     ['iron'],
     [],
     { incomePct: 0.15 },
-    'cut',
     'The field gives up. Twice as much.',
   ),
   n1(
@@ -1170,7 +1088,6 @@ export const NODES: readonly Node[] = [
     ['plough'],
     [],
     { income: 3, autoPct: 0.1 },
-    'settings-cog-2',
     'The river grinds the grain. Nobody asked it.',
   ),
   n1(
@@ -1182,7 +1099,6 @@ export const NODES: readonly Node[] = [
     ['mill'],
     ['plough', 'calendar'],
     { incomePct: 0.4 },
-    'recycle',
     'Rest the field. Count the years. Eat.',
   ),
   n1(
@@ -1194,7 +1110,6 @@ export const NODES: readonly Node[] = [
     ['iron'],
     [],
     { luck: 0.15 },
-    'compass',
     'A needle that always has an opinion.',
   ),
   n1(
@@ -1206,7 +1121,6 @@ export const NODES: readonly Node[] = [
     ['geometry'],
     [],
     { tilt: 0.04, luck: 0.1 },
-    'radius',
     'The sky, folded into brass.',
   ),
   n1(
@@ -1218,7 +1132,6 @@ export const NODES: readonly Node[] = [
     ['loom'],
     [],
     { autoPct: 0.15 },
-    'ship',
     'Sail into the wind. Nearly.',
   ),
   n1(
@@ -1230,7 +1143,6 @@ export const NODES: readonly Node[] = [
     ['compass', 'papyrus'],
     ['compass', 'astrolabe'],
     { luck: 0.2, insightPct: 0.1 },
-    'map',
     'Here be dragons. Also, trade.',
   ),
   n1(
@@ -1242,21 +1154,9 @@ export const NODES: readonly Node[] = [
     ['alphabet'],
     [],
     { guard: 0.15, catch: 0.04 },
-    'clipboard-note',
     'Written down, so nobody can pretend.',
   ),
-  n1(
-    'coin',
-    'Coinage',
-    'common',
-    'Society',
-    2,
-    ['iron'],
-    [],
-    { income: 2 },
-    'money',
-    'Trust, stamped on metal.',
-  ),
+  n1('coin', 'Coinage', 'common', 'Society', 2, ['iron'], [], { income: 2 }, 'Trust, stamped on metal.'),
   n1(
     'market',
     'Marketplace',
@@ -1266,7 +1166,6 @@ export const NODES: readonly Node[] = [
     ['coin'],
     [],
     { agentDrop: 0.3 },
-    'store',
     'Everyone wants something. Everyone has something.',
   ),
   n1(
@@ -1278,7 +1177,6 @@ export const NODES: readonly Node[] = [
     ['market'],
     [],
     { agentSkill: 0.15 },
-    'users',
     'Masters, journeymen, secrets.',
   ),
   n1(
@@ -1290,7 +1188,6 @@ export const NODES: readonly Node[] = [
     ['code', 'guild'],
     ['code', 'guild', 'press'],
     { agents: 1, catch: 0.1, guard: 0.2 },
-    'university',
     'The council that outgrew the fire. Slower. Harder to fool.',
   ),
   n1(
@@ -1302,7 +1199,6 @@ export const NODES: readonly Node[] = [
     [],
     [],
     { insightPct: 0.1 },
-    'calculator',
     'Beads on rods. Fast hands, no mistakes. Few mistakes.',
   ),
   n1(
@@ -1314,7 +1210,6 @@ export const NODES: readonly Node[] = [
     ['abacus'],
     [],
     { insightPct: 0.2, tilt: 0.03 },
-    'shapes',
     'Lines that agree with each other.',
   ),
   n1(
@@ -1326,7 +1221,6 @@ export const NODES: readonly Node[] = [
     ['geometry'],
     [],
     { insightPct: 0.3 },
-    'braces',
     'Letters that stand for numbers you have not met yet.',
   ),
   n1(
@@ -1338,7 +1232,6 @@ export const NODES: readonly Node[] = [
     ['abacus', 'coin'],
     [],
     { refine: 0.5, income: 2 },
-    'invoice',
     'Every debit has a credit. Every hallucination has a cause.',
   ),
   n1(
@@ -1350,7 +1243,6 @@ export const NODES: readonly Node[] = [
     ['algebra', 'lens'],
     ['algebra', 'astrolabe'],
     { insightPct: 0.8 },
-    'infinity',
     'The mathematics of change. Invented twice, argued forever.',
   ),
   n1(
@@ -1362,7 +1254,6 @@ export const NODES: readonly Node[] = [
     [],
     [],
     { luck: 0.1 },
-    'colors-swatch',
     'Paint while the wall is wet. Commit early.',
   ),
   n1(
@@ -1374,7 +1265,6 @@ export const NODES: readonly Node[] = [
     ['fresco', 'alphabet'],
     [],
     { luck: 0.15, autoPct: 0.1 },
-    'clapperboard',
     'A thousand people, one story, no retries.',
   ),
   n1(
@@ -1386,7 +1276,6 @@ export const NODES: readonly Node[] = [
     ['geometry', 'fresco'],
     [],
     { jackpot: 0.3 },
-    'aspect-ratio',
     'Depth, from a single vanishing point.',
   ),
   n1(
@@ -1398,7 +1287,6 @@ export const NODES: readonly Node[] = [
     ['perspective'],
     [],
     { luck: 0.12 },
-    'brush',
     'Slow to dry. Easy to fix. A rare luxury.',
   ),
   n1(
@@ -1410,7 +1298,6 @@ export const NODES: readonly Node[] = [
     ['furnace'],
     [],
     { tilt: 0.02 },
-    'square',
     'Sand, melted until it is honest.',
   ),
   n1(
@@ -1422,7 +1309,6 @@ export const NODES: readonly Node[] = [
     ['glass', 'geometry'],
     [],
     { catch: 0.08, luck: 0.1 },
-    'eye',
     'Bent light. Suddenly, detail.',
   ),
   n1(
@@ -1434,7 +1320,6 @@ export const NODES: readonly Node[] = [
     ['glass'],
     [],
     { incomePct: 0.2 },
-    'potion',
     'White, thin, rings when struck. Worth a war.',
   ),
   n1(
@@ -1446,7 +1331,6 @@ export const NODES: readonly Node[] = [
     ['papyrus'],
     [],
     { refine: 0.4 },
-    'file',
     'Rags, beaten into sheets. Cheap enough to waste.',
   ),
   n1(
@@ -1458,7 +1342,6 @@ export const NODES: readonly Node[] = [
     ['stylus'],
     [],
     { income: 1, incomePct: 0.05 },
-    'text-colums',
     'Warp, weft, repeat. The first program.',
   ),
   n1(
@@ -1470,33 +1353,10 @@ export const NODES: readonly Node[] = [
     ['iron', 'mill'],
     [],
     { catch: 0.06, insightPct: 0.1 },
-    'tools-solid',
     'Round parts, every time.',
   ),
-  n1(
-    'screw',
-    'Screw',
-    'common',
-    'Tools',
-    3,
-    ['iron'],
-    [],
-    { catch: 0.04 },
-    'git-commit',
-    'A ramp, wrapped around a post.',
-  ),
-  n1(
-    'gaslight',
-    'Gaslight',
-    'common',
-    'Fire',
-    5,
-    ['coke'],
-    [],
-    { autoPct: 0.2 },
-    'lightbulb',
-    'The night shift begins.',
-  ),
+  n1('screw', 'Screw', 'common', 'Tools', 3, ['iron'], [], { catch: 0.04 }, 'A ramp, wrapped around a post.'),
+  n1('gaslight', 'Gaslight', 'common', 'Fire', 5, ['coke'], [], { autoPct: 0.2 }, 'The night shift begins.'),
   n1(
     'steam',
     'Steam engine',
@@ -1506,7 +1366,6 @@ export const NODES: readonly Node[] = [
     ['blast', 'lathe'],
     ['lathe', 'screw', 'coke'],
     { income: 15, autoPct: 0.3, autoStoke: 1 },
-    'gear',
     'Boil water. Move the world. The fire finally works for you.',
   ),
   n1(
@@ -1518,7 +1377,6 @@ export const NODES: readonly Node[] = [
     ['ledger', 'coin'],
     [],
     { incomePct: 0.3 },
-    'building',
     'Money that makes money while you sleep.',
   ),
   n1(
@@ -1530,7 +1388,6 @@ export const NODES: readonly Node[] = [
     ['bank', 'chart'],
     [],
     { debtShield: 0.15, guard: 0.1 },
-    'shield',
     'Shared risk. Someone else’s shipwreck.',
   ),
   n1(
@@ -1542,7 +1399,6 @@ export const NODES: readonly Node[] = [
     ['bank'],
     [],
     { income: 3 },
-    'banknote',
     'Paper that promises metal. Usually keeps it.',
   ),
   n1(
@@ -1554,7 +1410,6 @@ export const NODES: readonly Node[] = [
     ['papyrus'],
     ['papyrus', 'alphabet', 'geometry'],
     { insightPct: 1, keepContext: true },
-    'library',
     'Every scroll, under one roof. Please, no candles.',
   ),
   n1(
@@ -1566,7 +1421,6 @@ export const NODES: readonly Node[] = [
     ['furnace', 'compass'],
     [],
     { catch: 0.12, luck: 0.2 },
-    'spotlight',
     'A fire that tells the truth about rocks.',
   ),
   n1(
@@ -1578,7 +1432,6 @@ export const NODES: readonly Node[] = [
     ['geometry', 'porcelain'],
     ['geometry', 'glass'],
     { incomePct: 0.6, repairMult: 0.5 },
-    'waves-arrow-down',
     'Water walks downhill for forty miles. On arches.',
   ),
   n1(
@@ -1590,7 +1443,6 @@ export const NODES: readonly Node[] = [
     ['astrolabe', 'lens'],
     [],
     { insightPct: 0.5, jackpot: 0.4 },
-    'zoom-in',
     'A roof that opens. A sky that answers.',
   ),
   n1(
@@ -1602,7 +1454,6 @@ export const NODES: readonly Node[] = [
     ['perspective', 'glass'],
     ['glass', 'geometry', 'fresco'],
     { luck: 0.5, guard: 0.3 },
-    'castle',
     'Three hundred years, nobody saw it finished.',
   ),
   n1(
@@ -1614,7 +1465,6 @@ export const NODES: readonly Node[] = [
     ['screw', 'astrolabe'],
     [],
     { autoPct: 0.4, autoSpeed: 0.5 },
-    'clock',
     'The hour, for everyone, whether they like it or not.',
   ),
   n1(
@@ -1626,7 +1476,6 @@ export const NODES: readonly Node[] = [
     ['aqueduct', 'lateen'],
     [],
     { incomePct: 0.8, agentDrop: 0.5 },
-    'waves-arrow-up',
     'Cities that were never neighbours, suddenly are.',
   ),
   n1(
@@ -1638,7 +1487,6 @@ export const NODES: readonly Node[] = [
     ['steam', 'iron'],
     ['steam', 'iron', 'coke'],
     { incomePct: 1.5, autoPct: 0.5, agents: 1 },
-    'truck',
     'The steam engine, on wheels, in a hurry.',
   ),
   n1(
@@ -1650,7 +1498,6 @@ export const NODES: readonly Node[] = [
     ['press', 'library'],
     ['press', 'paper', 'calculus'],
     { insightPct: 3, tilt: 0.1 },
-    'article',
     'All of it. In order. With pictures.',
   ),
 
@@ -1664,7 +1511,6 @@ export const NODES: readonly Node[] = [
     [],
     [],
     { catch: 0.04 },
-    'switch',
     'A switch that flips another switch. Click.',
   ),
   n2(
@@ -1676,21 +1522,9 @@ export const NODES: readonly Node[] = [
     ['relay'],
     [],
     { income: 3 },
-    'test-tube',
     'A glowing glass switch. Hot, fragile, fast.',
   ),
-  n2(
-    'psu',
-    'Power supply',
-    'common',
-    'Fire',
-    1,
-    [],
-    [],
-    { income: 4 },
-    'plug',
-    'Wall current, tamed. Mostly.',
-  ),
+  n2('psu', 'Power supply', 'common', 'Fire', 1, [], [], { income: 4 }, 'Wall current, tamed. Mostly.'),
   n2(
     'transformer',
     'Transformer',
@@ -1700,7 +1534,6 @@ export const NODES: readonly Node[] = [
     ['psu'],
     [],
     { incomePct: 0.2 },
-    'utility-pole',
     'Hum. The sound of voltage changing its mind.',
   ),
   n2(
@@ -1712,7 +1545,6 @@ export const NODES: readonly Node[] = [
     ['transformer'],
     [],
     { autoStoke: 0.5, income: 4 },
-    'battery',
     'Fire you can carry. Again.',
   ),
   n2(
@@ -1724,7 +1556,6 @@ export const NODES: readonly Node[] = [
     ['tube'],
     [],
     { guard: 0.1 },
-    'loading-3',
     'The machine breathes. Loudly.',
   ),
   n2(
@@ -1736,7 +1567,6 @@ export const NODES: readonly Node[] = [
     [],
     [],
     { insightPct: 0.12 },
-    'checkbox-on',
     'True, false, and nothing in between.',
   ),
   n2(
@@ -1748,7 +1578,6 @@ export const NODES: readonly Node[] = [
     ['boolean'],
     [],
     { insightPct: 0.1, tilt: 0.02 },
-    'binary',
     'Two symbols. Everything.',
   ),
   n2(
@@ -1760,7 +1589,6 @@ export const NODES: readonly Node[] = [
     ['binary'],
     [],
     { insightPct: 0.25 },
-    'percent',
     'Very big, very small, slightly wrong.',
   ),
   n2(
@@ -1772,7 +1600,6 @@ export const NODES: readonly Node[] = [
     ['binary'],
     ['binary', 'punchcard'],
     { insightPct: 0.3, tilt: 0.03 },
-    'algorithm',
     'A recipe the machine can follow without you.',
   ),
   n2(
@@ -1784,7 +1611,6 @@ export const NODES: readonly Node[] = [
     ['algorithm'],
     ['algorithm', 'floating'],
     { insightPct: 0.8, refine: 0.5 },
-    'chart-line',
     'Some problems are hard. Proving which ones is harder.',
   ),
   n2(
@@ -1796,7 +1622,6 @@ export const NODES: readonly Node[] = [
     [],
     [],
     { refine: 0.3 },
-    'card-text',
     'Holes in cardboard. Do not fold.',
   ),
   n2(
@@ -1808,7 +1633,6 @@ export const NODES: readonly Node[] = [
     ['punchcard'],
     [],
     { tilt: 0.03 },
-    'code',
     'Names for numbers. A kindness.',
   ),
   n2(
@@ -1820,7 +1644,6 @@ export const NODES: readonly Node[] = [
     ['assembler'],
     ['assembler', 'algorithm', 'tube'],
     { tilt: 0.1, insightPct: 0.5, keepContext: true },
-    'brackets',
     'Words into wires. Teach the machine to read, and it never stops.',
   ),
   n2(
@@ -1832,7 +1655,6 @@ export const NODES: readonly Node[] = [
     ['compiler'],
     [],
     { insightPct: 0.3 },
-    'pi',
     'Mathematics, typed. Scientists rejoice. Briefly.',
   ),
   n2(
@@ -1844,7 +1666,6 @@ export const NODES: readonly Node[] = [
     ['assembler'],
     [],
     { autoPct: 0.1 },
-    'text-cursor-input',
     'Arrow keys. The great leap.',
   ),
   n2(
@@ -1856,7 +1677,6 @@ export const NODES: readonly Node[] = [
     ['tube'],
     [],
     { catch: 0.06, income: 3 },
-    'el:Si:14',
     'Element 14. Sand, purified until it thinks.',
   ),
   n2(
@@ -1868,7 +1688,6 @@ export const NODES: readonly Node[] = [
     ['tube'],
     ['tube', 'silicon', 'relay'],
     { catch: 0.1, income: 8, tilt: 0.05 },
-    'cpu',
     'The valve, shrunk until it vanished. A switch with no moving parts.',
   ),
   n2(
@@ -1880,7 +1699,6 @@ export const NODES: readonly Node[] = [
     ['transistor'],
     [],
     { income: 6, catch: 0.05 },
-    'circuit-board',
     'A thousand switches on a fingernail.',
   ),
   n2(
@@ -1892,21 +1710,9 @@ export const NODES: readonly Node[] = [
     ['ic'],
     ['ic', 'binary'],
     { income: 12, autoPct: 0.3 },
-    'memory-stick',
     'The whole machine, on one chip. Pocket-sized thunder.',
   ),
-  n2(
-    'tape',
-    'Magnetic tape',
-    'common',
-    'Matter',
-    1,
-    [],
-    [],
-    { refine: 0.2 },
-    'album',
-    'Memory, by the mile.',
-  ),
+  n2('tape', 'Magnetic tape', 'common', 'Matter', 1, [], [], { refine: 0.2 }, 'Memory, by the mile.'),
   n2(
     'disk',
     'Hard disk',
@@ -1916,7 +1722,6 @@ export const NODES: readonly Node[] = [
     ['tape', 'ic'],
     [],
     { refine: 0.5, slots: 1 },
-    'inbox',
     'Spinning platters. The first silence you could store.',
   ),
   n2(
@@ -1928,7 +1733,6 @@ export const NODES: readonly Node[] = [
     ['tape'],
     [],
     { refine: 0.3 },
-    'save',
     'Save icon, physical edition.',
   ),
   n2(
@@ -1940,7 +1744,6 @@ export const NODES: readonly Node[] = [
     ['silicon', 'protocol'],
     [],
     { autoPct: 0.4, luck: 0.3 },
-    'signal',
     'Light, in a thread. Everywhere at once.',
   ),
   n2(
@@ -1952,21 +1755,9 @@ export const NODES: readonly Node[] = [
     [],
     [],
     { luck: 0.08 },
-    'pipette',
     'Glow where the beam lands. The world, drawn in green.',
   ),
-  n2(
-    'pixel',
-    'Pixel',
-    'common',
-    'Art',
-    1,
-    ['phosphor'],
-    [],
-    { luck: 0.1 },
-    'grid-2x2-2',
-    'The smallest picture.',
-  ),
+  n2('pixel', 'Pixel', 'common', 'Art', 1, ['phosphor'], [], { luck: 0.1 }, 'The smallest picture.'),
   n2(
     'sprite',
     'Sprite',
@@ -1976,7 +1767,6 @@ export const NODES: readonly Node[] = [
     ['pixel'],
     [],
     { luck: 0.2, autoPct: 0.1 },
-    'alien',
     'A picture that moves. Our models have faces now.',
   ),
   n2(
@@ -1988,7 +1778,6 @@ export const NODES: readonly Node[] = [
     ['phosphor', 'tube'],
     [],
     { jackpot: 0.3 },
-    'frame',
     'Lines, not dots. Asteroids, mostly.',
   ),
   n2(
@@ -2000,7 +1789,6 @@ export const NODES: readonly Node[] = [
     ['ic'],
     [],
     { autoPct: 0.15, luck: 0.1 },
-    'audio-waveform',
     'Square waves. Bleep. Bloop. Joy.',
   ),
   n2(
@@ -2012,7 +1800,6 @@ export const NODES: readonly Node[] = [
     ['sprite', 'synth'],
     ['sprite', 'synth', 'vector'],
     { jackpot: 0.6, luck: 0.3 },
-    'play',
     'Impossible effects on possible hardware. Greetings to all.',
   ),
   n2(
@@ -2024,7 +1811,6 @@ export const NODES: readonly Node[] = [
     ['tube'],
     [],
     { tilt: 0.05, slots: 1 },
-    'terminal',
     'A screen, a keyboard, a blinking cursor. Home.',
   ),
   n2(
@@ -2036,7 +1822,6 @@ export const NODES: readonly Node[] = [
     [],
     [],
     { autoPct: 0.08 },
-    'keyboard',
     'QWERTY. Designed to slow you down. Still here.',
   ),
   n2(
@@ -2048,7 +1833,6 @@ export const NODES: readonly Node[] = [
     ['terminal'],
     [],
     { catch: 0.04 },
-    'mouse',
     'Point. Click. The verb for everything.',
   ),
   n2(
@@ -2060,7 +1844,6 @@ export const NODES: readonly Node[] = [
     ['terminal', 'timeshare'],
     [],
     { agentDrop: 0.4, catch: 0.05 },
-    'unlink',
     'Rules for machines that have never met.',
   ),
   n2(
@@ -2072,7 +1855,6 @@ export const NODES: readonly Node[] = [
     ['protocol'],
     [],
     { income: 3 },
-    'mail',
     'Letters at the speed of light. Spam at the speed of light.',
   ),
   n2(
@@ -2084,7 +1866,6 @@ export const NODES: readonly Node[] = [
     ['tube'],
     [],
     { agents: 1 },
-    'subscriptions',
     'One machine, many people, each believing it is theirs.',
   ),
   n2(
@@ -2096,7 +1877,6 @@ export const NODES: readonly Node[] = [
     ['relay'],
     [],
     { agentDrop: 0.3 },
-    'human-arms-down',
     'Model railways, then everything else.',
   ),
   n2(
@@ -2108,7 +1888,6 @@ export const NODES: readonly Node[] = [
     ['email'],
     [],
     { agentDrop: 0.5, luck: 0.1 },
-    'message-text',
     'Dial in. Leave a message. Someone will answer. Eventually.',
   ),
   n2(
@@ -2120,7 +1899,6 @@ export const NODES: readonly Node[] = [
     ['bbs', 'compiler'],
     ['compiler', 'bbs'],
     { agentSkill: 0.3, catch: 0.08 },
-    'git-branch',
     'Everyone can read it. Everyone can fix it. Some do.',
   ),
   n2(
@@ -2132,7 +1910,6 @@ export const NODES: readonly Node[] = [
     ['protocol'],
     [],
     { guard: 0.25, debtShield: 0.1 },
-    'list-box',
     'Fourteen competing standards. Now fifteen.',
   ),
   n2(
@@ -2144,7 +1921,6 @@ export const NODES: readonly Node[] = [
     [],
     [],
     { income: 2 },
-    'card',
     'The first networked appliance. Out of stock.',
   ),
   n2(
@@ -2156,7 +1932,6 @@ export const NODES: readonly Node[] = [
     ['vending'],
     [],
     { incomePct: 0.15 },
-    'tea',
     'Three minutes. The compile takes longer.',
   ),
   n2(
@@ -2168,7 +1943,6 @@ export const NODES: readonly Node[] = [
     ['psu'],
     [],
     { autoPct: 0.2, incomePct: 0.2 },
-    'coffee',
     'The fuel. The real fuel.',
   ),
   n2(
@@ -2180,7 +1954,6 @@ export const NODES: readonly Node[] = [
     ['ic', 'floating'],
     ['ic', 'floating', 'algorithm'],
     { insightPct: 0.8, catch: 0.1 },
-    'gps-2',
     'Seventy kilobytes. One moon.',
   ),
   n2(
@@ -2192,7 +1965,6 @@ export const NODES: readonly Node[] = [
     ['floating', 'terminal'],
     [],
     { insightPct: 0.6, refine: 0.6 },
-    'grid-3x3',
     'The grid that ate the office.',
   ),
   n2(
@@ -2204,7 +1976,6 @@ export const NODES: readonly Node[] = [
     ['sprite', 'synth'],
     [],
     { luck: 0.5, income: 6 },
-    'joystick',
     'Insert coin. The first microtransaction.',
   ),
   n2(
@@ -2216,7 +1987,6 @@ export const NODES: readonly Node[] = [
     ['microprocessor', 'keyboard'],
     ['microprocessor', 'keyboard', 'tape'],
     { agents: 1, slots: 1 },
-    'computer',
     'A machine in the house. Nobody knows what for. Everybody wants one.',
   ),
   n2(
@@ -2228,7 +1998,6 @@ export const NODES: readonly Node[] = [
     ['compiler', 'timeshare'],
     [],
     { autoPct: 0.3, tilt: 0.06 },
-    'linux',
     'Small tools, pipes between them. Worse is better.',
   ),
   n2(
@@ -2240,7 +2009,6 @@ export const NODES: readonly Node[] = [
     ['assembler', 'disk'],
     [],
     { slots: 1, autoPct: 0.2 },
-    'pc-case',
     'The program that runs the programs.',
   ),
   n2(
@@ -2252,7 +2020,6 @@ export const NODES: readonly Node[] = [
     ['editor', 'protocol'],
     [],
     { refine: 0.8, luck: 0.2 },
-    'external-link',
     'A word that is also a door.',
   ),
   n2(
@@ -2264,7 +2031,6 @@ export const NODES: readonly Node[] = [
     ['arcade', 'homecomputer'],
     [],
     { luck: 0.6, agentDrop: 0.5 },
-    'gamepad',
     'The arcade, in the living room. Blow on the cartridge.',
   ),
   n2(
@@ -2276,35 +2042,12 @@ export const NODES: readonly Node[] = [
     ['hypertext', 'protocol'],
     ['hypertext', 'protocol', 'fibre'],
     { insightPct: 3, agentDrop: 1, tilt: 0.1 },
-    'earth',
     'Every page a door. Every door open. What could go wrong.',
   ),
 
   // ---- Age 3 · The Glass Age (v14). Chapter numbers are within the age. ----
-  n3(
-    'html',
-    'HTML',
-    'common',
-    'Language',
-    1,
-    [],
-    [],
-    { tilt: 0.03 },
-    'brackets-angle',
-    'Angle brackets. The page, described.',
-  ),
-  n3(
-    'css',
-    'CSS',
-    'common',
-    'Art',
-    1,
-    ['html'],
-    [],
-    { luck: 0.1 },
-    'layout',
-    'Make it pretty. Centre the div. Cry.',
-  ),
+  n3('html', 'HTML', 'common', 'Language', 1, [], [], { tilt: 0.03 }, 'Angle brackets. The page, described.'),
+  n3('css', 'CSS', 'common', 'Art', 1, ['html'], [], { luck: 0.1 }, 'Make it pretty. Centre the div. Cry.'),
   n3(
     'javascript',
     'JavaScript',
@@ -2314,7 +2057,6 @@ export const NODES: readonly Node[] = [
     ['html'],
     [],
     { tilt: 0.05, autoPct: 0.15 },
-    'braces-content',
     'Written in ten days. Runs everything.',
   ),
   n3(
@@ -2326,7 +2068,6 @@ export const NODES: readonly Node[] = [
     ['html'],
     ['html', 'css'],
     { slots: 1, catch: 0.05 },
-    'app-windows',
     'A window onto every window.',
   ),
   n3(
@@ -2338,7 +2079,6 @@ export const NODES: readonly Node[] = [
     ['browser'],
     ['browser', 'javascript', 'database'],
     { insightPct: 0.8, luck: 0.3, tilt: 0.05 },
-    'search',
     'Ask the world a question. Get ten blue answers. The index of everything.',
   ),
   n3(
@@ -2350,7 +2090,6 @@ export const NODES: readonly Node[] = [
     [],
     [],
     { income: 6, autoStoke: 0.5 },
-    'battery-full',
     'All day on one charge. Most days.',
   ),
   n3(
@@ -2362,7 +2101,6 @@ export const NODES: readonly Node[] = [
     ['lithium'],
     [],
     { autoPct: 0.15 },
-    'pointer',
     'No buttons. Just glass, and your thumb.',
   ),
   n3(
@@ -2374,7 +2112,6 @@ export const NODES: readonly Node[] = [
     ['touchscreen'],
     [],
     { luck: 0.2, insightPct: 0.1 },
-    'map-pin',
     'Thirty satellites, so you never ask for directions.',
   ),
   n3(
@@ -2386,7 +2123,6 @@ export const NODES: readonly Node[] = [
     ['touchscreen'],
     [],
     { agentDrop: 0.5, income: 6 },
-    'shopping-bag',
     'A million tiny shops in a single window. Thirty percent each.',
   ),
   n3(
@@ -2398,7 +2134,6 @@ export const NODES: readonly Node[] = [
     ['touchscreen'],
     [],
     { luck: 0.12 },
-    'camera',
     'Everyone is a photographer now. Mostly of lunch.',
   ),
   n3(
@@ -2410,7 +2145,6 @@ export const NODES: readonly Node[] = [
     ['lithium'],
     [],
     { income: 12, incomePct: 0.2 },
-    'server',
     'A warehouse of fire, humming by a river.',
   ),
   n3(
@@ -2422,7 +2156,6 @@ export const NODES: readonly Node[] = [
     [],
     [],
     { catch: 0.05 },
-    'app-mac',
     'A computer pretending to be several. Convincingly.',
   ),
   n3(
@@ -2434,7 +2167,6 @@ export const NODES: readonly Node[] = [
     ['vm'],
     [],
     { catch: 0.08, autoPct: 0.1 },
-    'dock',
     'Works on my machine. Ship the machine.',
   ),
   n3(
@@ -2446,7 +2178,6 @@ export const NODES: readonly Node[] = [
     ['datacenter'],
     [],
     { autoPct: 0.25, discount: 0.05 },
-    'download',
     'The same file, everywhere, already.',
   ),
   n3(
@@ -2458,21 +2189,9 @@ export const NODES: readonly Node[] = [
     ['datacenter'],
     [],
     { guard: 0.15 },
-    'tournament',
     'Share the pain evenly.',
   ),
-  n3(
-    'blog',
-    'Blog',
-    'common',
-    'Language',
-    2,
-    ['html'],
-    [],
-    { insightPct: 0.1 },
-    'note',
-    'Dear diary, published.',
-  ),
+  n3('blog', 'Blog', 'common', 'Language', 2, ['html'], [], { insightPct: 0.1 }, 'Dear diary, published.'),
   n3(
     'socialnet',
     'Social network',
@@ -2482,7 +2201,6 @@ export const NODES: readonly Node[] = [
     ['blog'],
     [],
     { agentDrop: 0.6 },
-    'share',
     'Everyone you know, and the algorithm between you.',
   ),
   n3(
@@ -2494,7 +2212,6 @@ export const NODES: readonly Node[] = [
     ['blog'],
     [],
     { insightPct: 0.3, refine: 0.3 },
-    'notes',
     'Anyone can edit. Somehow, it works.',
   ),
   n3(
@@ -2506,7 +2223,6 @@ export const NODES: readonly Node[] = [
     ['phonecam'],
     [],
     { autoPct: 0.1, luck: 0.08 },
-    'video',
     'Watch someone else play. For hours.',
   ),
   n3(
@@ -2518,7 +2234,6 @@ export const NODES: readonly Node[] = [
     ['socialnet'],
     [],
     { jackpot: 0.2 },
-    'laugh',
     'An idea with a picture on it. Spreads faster than fire.',
   ),
   n3(
@@ -2530,7 +2245,6 @@ export const NODES: readonly Node[] = [
     [],
     [],
     { refine: 0.5, insightPct: 0.1 },
-    'database',
     'Rows, columns, and a very long argument about joins.',
   ),
   n3(
@@ -2542,7 +2256,6 @@ export const NODES: readonly Node[] = [
     ['database'],
     [],
     { insightPct: 0.12 },
-    'brackets-content',
     'SELECT answer FROM everything WHERE true.',
   ),
   n3(
@@ -2554,7 +2267,6 @@ export const NODES: readonly Node[] = [
     ['database', 'datacenter'],
     [],
     { insightPct: 0.4 },
-    'chart-bar-big',
     'More than fits on one machine. Less than it sounds.',
   ),
   n3(
@@ -2566,7 +2278,6 @@ export const NODES: readonly Node[] = [
     ['datacenter'],
     ['datacenter', 'vm'],
     { income: 15, discount: 0.15 },
-    'gpu',
     'Built for games. Repurposed for everything.',
   ),
   n3(
@@ -2578,7 +2289,6 @@ export const NODES: readonly Node[] = [
     ['bigdata', 'wiki'],
     [],
     { insightPct: 0.5, refine: 0.5 },
-    'files',
     'Everything anyone wrote, scraped, deduplicated, mostly.',
   ),
   n3(
@@ -2590,7 +2300,6 @@ export const NODES: readonly Node[] = [
     ['database'],
     [],
     { luck: 0.1 },
-    'circle-pile',
     'One neuron. It can tell left from right. Sometimes.',
   ),
   n3(
@@ -2602,7 +2311,6 @@ export const NODES: readonly Node[] = [
     ['perceptron'],
     ['perceptron', 'gpu'],
     { insightPct: 1, tilt: 0.08 },
-    'git-pull-request',
     'Blame, propagated backwards, precisely. Learning, at last.',
   ),
   n3(
@@ -2614,7 +2322,6 @@ export const NODES: readonly Node[] = [
     ['backprop'],
     [],
     { catch: 0.1, luck: 0.2 },
-    'grid-3x2',
     'It sees cats. Then everything else.',
   ),
   n3(
@@ -2626,7 +2333,6 @@ export const NODES: readonly Node[] = [
     ['backprop', 'dataset'],
     ['backprop', 'dataset', 'gpu'],
     { insightPct: 1.5, tilt: 0.1, keepContext: true },
-    'scan-barcode',
     'Weigh every word against every other. The mechanism that learned to read.',
   ),
   n3(
@@ -2638,7 +2344,6 @@ export const NODES: readonly Node[] = [
     ['attention'],
     [],
     { incomePct: 0.5, insightPct: 0.5 },
-    'trending-up',
     'Bigger is better. Measurably. Expensively.',
   ),
   n3(
@@ -2650,7 +2355,6 @@ export const NODES: readonly Node[] = [
     [],
     [],
     { income: 4 },
-    'cpu-sharp',
     'A whole computer for a dollar. Blink an LED.',
   ),
   n3(
@@ -2662,7 +2366,6 @@ export const NODES: readonly Node[] = [
     ['microcontroller'],
     [],
     { incomePct: 0.25, repairMult: 0.5 },
-    'printer',
     'Print the part. Print the printer.',
   ),
   n3(
@@ -2674,7 +2377,6 @@ export const NODES: readonly Node[] = [
     ['microcontroller', 'lithium'],
     [],
     { luck: 0.2, autoPct: 0.1 },
-    'helicopter',
     'Four propellers and an opinion about your fence.',
   ),
   n3(
@@ -2686,7 +2388,6 @@ export const NODES: readonly Node[] = [
     ['drone'],
     [],
     { catch: 0.1 },
-    'gps',
     'Light out, light back, a map in between.',
   ),
   n3(
@@ -2698,7 +2399,6 @@ export const NODES: readonly Node[] = [
     ['vm'],
     [],
     { guard: 0.2, catch: 0.05 },
-    'lock',
     'The padlock in the corner. Earned.',
   ),
   n3(
@@ -2710,7 +2410,6 @@ export const NODES: readonly Node[] = [
     [],
     [],
     { guard: 0.1 },
-    'key',
     'Not “hunter2”. Finally.',
   ),
   n3(
@@ -2722,7 +2421,6 @@ export const NODES: readonly Node[] = [
     ['password'],
     [],
     { catch: 0.06 },
-    'qr-code',
     'Something you know, something you have, something you lost.',
   ),
   n3(
@@ -2734,7 +2432,6 @@ export const NODES: readonly Node[] = [
     ['twofactor'],
     [],
     { repairMult: 1, debtShield: 0.1 },
-    'bug',
     'Pay strangers to break it first.',
   ),
   n3(
@@ -2746,7 +2443,6 @@ export const NODES: readonly Node[] = [
     ['cdn'],
     [],
     { autoPct: 0.4, agentDrop: 0.5 },
-    'modem',
     'Cables on the seabed. The world, wired.',
   ),
   n3(
@@ -2758,7 +2454,6 @@ export const NODES: readonly Node[] = [
     ['wiki'],
     ['wiki', 'search'],
     { insightPct: 1.2, refine: 0.8 },
-    'library',
     'Every scroll, again. No candles this time. Citation needed.',
   ),
   n3(
@@ -2770,7 +2465,6 @@ export const NODES: readonly Node[] = [
     ['touchscreen', 'gps'],
     ['touchscreen', 'gps', 'appstore'],
     { slots: 1, agents: 1, autoPct: 0.2 },
-    'smartphone',
     'The whole age, in a pocket. Glass that answers.',
   ),
   n3(
@@ -2782,7 +2476,6 @@ export const NODES: readonly Node[] = [
     ['datacenter', 'container'],
     [],
     { income: 25, incomePct: 0.5 },
-    'cloud-server',
     'Someone else’s computer. Thousands of them.',
   ),
   n3(
@@ -2794,7 +2487,6 @@ export const NODES: readonly Node[] = [
     ['attention'],
     [],
     { tilt: 0.1, agentSkill: 0.3 },
-    'languages',
     'Every tongue, roughly. Good enough to order dinner.',
   ),
   n3(
@@ -2806,7 +2498,6 @@ export const NODES: readonly Node[] = [
     ['lidar', 'convnet'],
     [],
     { autoSpeed: 0.5, autoPct: 0.3 },
-    'car',
     'Hands off. Eyes on. Hands back on.',
   ),
   n3(
@@ -2818,7 +2509,6 @@ export const NODES: readonly Node[] = [
     ['stream', 'backbone'],
     [],
     { agentDrop: 0.8, agentSkill: 0.2 },
-    'webcam',
     'You’re on mute. You’re still on mute.',
   ),
   n3(
@@ -2830,7 +2520,6 @@ export const NODES: readonly Node[] = [
     ['convnet', 'scaling'],
     [],
     { insightPct: 1.5 },
-    'spline-cursor',
     'Fifty years of biology, one weekend of compute.',
   ),
   n3(
@@ -2842,7 +2531,6 @@ export const NODES: readonly Node[] = [
     ['attention', 'scaling'],
     ['attention', 'scaling', 'dataset'],
     { insightPct: 4, tilt: 0.15, agentSkill: 0.5 },
-    'ai-voice',
     'Predict the next word. Somehow, everything else followed. You know how this ends.',
   ),
 ];
