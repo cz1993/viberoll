@@ -1,3 +1,4 @@
+import { DialogLayer } from '../DialogLayer';
 import { useGame } from '../../game/store';
 import { Codex } from './Codex';
 import { DebtPanel } from './DebtPanel';
@@ -13,13 +14,23 @@ export function Modals() {
   const detail = useGame((s) => s.detail);
   return (
     <>
-      {panel === 'debt' && <DebtPanel />}
-      {panel === 'road' && <RoadAhead />}
-      {panel === 'harness' && <HarnessTree />}
-      {panel === 'codex' && <Codex />}
-      {panel === 'squad' && <SquadEditor />}
-      {detail && detail.kind !== 'quirk' && <DetailModal />}
-      {detail && detail.kind === 'quirk' && <QuirkModal />}
+      {panel && (
+        <DialogLayer key={panel} name={panel}>
+          {panel === 'debt' && <DebtPanel />}
+          {panel === 'road' && <RoadAhead />}
+          {panel === 'harness' && <HarnessTree />}
+          {panel === 'codex' && <Codex />}
+          {panel === 'squad' && <SquadEditor />}
+        </DialogLayer>
+      )}
+      {detail &&
+        (detail.kind === 'quirk' ? (
+          <QuirkModal />
+        ) : (
+          <DialogLayer name="details">
+            <DetailModal />
+          </DialogLayer>
+        ))}
     </>
   );
 }

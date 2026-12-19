@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react';
 import type { Tier } from '../engine';
-import { Icon } from './Icon';
+import { ArtifactArt } from './art/ArtifactArt';
 import { tierVar } from './format';
 
 const RING = 'M50 3 A47 47 0 1 1 50 97 A47 47 0 1 1 50 3 Z';
@@ -64,7 +64,7 @@ export function TierFrame({
         />
       </svg>
       <span className="artifact-glyph">
-        <Icon name={art} size={glyphSize} />
+        <ArtifactArt name={art} size={glyphSize} />
       </span>
     </span>
   );

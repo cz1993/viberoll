@@ -1,6 +1,7 @@
 import { BUG_FAMILIES, fixCost } from '../../engine';
 import { selectHud, useGame } from '../../game/store';
 import { amt } from '../format';
+import { DialogLayer } from '../DialogLayer';
 import { Icon } from '../Icon';
 
 /** One hallucination bug: what it is, how old, and the fix-it-now button. */
@@ -16,7 +17,7 @@ export function QuirkModal() {
   const age = Math.round(Math.max(0, g.clock - q.born));
   const close = () => useGame.getState().openDetail(null);
   return (
-    <>
+    <DialogLayer name="hallucination">
       <div className="backdrop" onClick={close} style={{ background: '#0a08079e' }} />
       <section
         style={{
@@ -67,6 +68,6 @@ export function QuirkModal() {
           Fix it now · {amt(cost, hud)}
         </button>
       </section>
-    </>
+    </DialogLayer>
   );
 }

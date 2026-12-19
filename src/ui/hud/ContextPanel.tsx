@@ -1,3 +1,5 @@
+import { useContext } from 'react';
+import { CompactLayout } from '../layout';
 import { BRANCH_IDS, BRANCHES, NODE, SETS, branchPoints, gradeOf } from '../../engine';
 import { buildName } from '../../game/build';
 import { selectDerived, selectHud, useGame } from '../../game/store';
@@ -11,7 +13,8 @@ export function ContextPanel() {
   const g = useGame((s) => s.g);
   const d = useGame(selectDerived);
   const hud = useGame(selectHud);
-  const freshH = useAppear('harness', hud.harness);
+  const compact = useContext(CompactLayout);
+  const freshH = useAppear('harness', hud.harness && !compact);
   const freshC = useAppear('context', hud.context);
   const openTree = TREE_OPEN(g, d);
   const build = buildName(g);
@@ -21,19 +24,8 @@ export function ContextPanel() {
     live = d.attuning.some((a) => a.charge > 0);
   const rows = d.sets.filter((s) => s.id !== 'wonders' && s.count >= 2 && s.stage > 0).slice(0, 3);
   return (
-    <div
-      style={{
-        position: 'absolute',
-        right: 24,
-        bottom: 22,
-        width: 440,
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'stretch',
-        gap: 12,
-      }}
-    >
-      {hud.harness && (
+    <div className="loadout">
+      {hud.harness && !compact && (
         <button
           data-hud="harness"
           data-tut="harness"
@@ -41,10 +33,10 @@ export function ContextPanel() {
           onClick={() => useGame.getState().openPanel('harness')}
           style={{ display: 'flex', alignItems: 'center', gap: 14, padding: '12px 16px' }}
         >
-          <Icon name="tools" size={20} color="var(--gold)" />
+          <Icon name="tools" size={24} color="var(--gold)" />
           <span
             className="px"
-            style={{ fontSize: 10, color: 'var(--text)', textShadow: '0 2px var(--bevel-dark)' }}
+            style={{ fontSize: 12, color: 'var(--text)', textShadow: '0 2px var(--bevel-dark)' }}
           >
             HARNESS
           </span>
@@ -75,7 +67,9 @@ export function ContextPanel() {
           style={{ padding: '14px 16px', display: 'flex', flexDirection: 'column', gap: 10 }}
         >
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <span className="title">CONTEXT</span>
+            <span className="title">
+              <Icon name="grid-3x2" size={18} /> CONTEXT
+            </span>
             <span style={{ fontSize: 10, color: 'var(--gold)', whiteSpace: 'nowrap', flexShrink: 0 }}>
               {g.context.length}/{d.ctxSlots}{' '}
               <small style={{ color: 'var(--text-sec)' }}>
@@ -207,7 +201,7 @@ export function ContextPanel() {
                   style={{
                     flex: 1,
                     minWidth: 0,
-                    fontSize: 9,
+                    fontSize: 11,
                     color: 'var(--text-sec)',
                     whiteSpace: 'nowrap',
                     overflow: 'hidden',
@@ -233,7 +227,7 @@ export function ContextPanel() {
               ? 'a resonance is live in the noise'
               : hint
                 ? `${hint.have}/${hint.need} toward something`
-                : 'what sits in context shapes every pull'}
+                : 'Add artifacts here to use their effects.'}
           </div>
         </section>
       )}

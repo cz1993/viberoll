@@ -1,5 +1,11 @@
-/* Era 0 · stone age design tokens and primitives (README "Design tokens"). */
-@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Space+Mono:wght@400;700&family=Space+Grotesk:wght@400;500;700&family=Cinzel:wght@500;700&family=Alegreya+Sans:wght@400;500;700&display=swap');
+/* The first era uses moonlit enamel and firelight. Each subsequent age keeps its own material. */
+@import '@fontsource/press-start-2p/latin-400.css';
+@import '@fontsource/space-mono/latin-400.css';
+@import '@fontsource/space-mono/latin-700.css';
+@import '@fontsource-variable/space-grotesk';
+@import '@fontsource-variable/cinzel';
+@import '@fontsource/alegreya-sans/latin-400.css';
+@import '@fontsource/alegreya-sans/latin-700.css';
 
 :root {
   --ease-enter: cubic-bezier(0.05, 0.7, 0.1, 1);
@@ -9,27 +15,27 @@
   --ease-flip-big: cubic-bezier(0.3, 1.4, 0.5, 1);
   --ease-spring: linear(0, 0.42 12%, 0.82 25%, 1.04 40%, 1.06 48%, 1.01 65%, 0.995 80%, 1);
   --ease-flip-small: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --card-face: #3b3631;
-  --card-back: #3b3631;
-  --card-rim: #6d655b;
-  --card-texture: radial-gradient(#403b35 1px, transparent 1.5px);
+  --card-face: #1e2548;
+  --card-back: #202950;
+  --card-rim: #727fa9;
+  --card-texture: radial-gradient(#293459 1px, transparent 1.5px);
   --card-texture-size: 7px 7px;
   --card-radius: 0px;
-  --stone: #3b3631;
-  --stone-speck-a: #4a443d;
-  --stone-speck-b: #2e2a26;
-  --bevel-light: #6d655b;
-  --bevel-dark: #1d1a17;
-  --well: #2a2622;
-  --btn-stone: #56504a;
-  --btn-bevel-light: #8a8278;
-  --text: #f3ead9;
-  --text-2: #e9e1d3;
-  --text-sec: #c9bfae;
-  --text-muted: #b3a897;
-  --gold: #ffcf77;
+  --stone: #19213f;
+  --stone-speck-a: #2b365e;
+  --stone-speck-b: #1b2243;
+  --bevel-light: #6779ae;
+  --bevel-dark: #080d26;
+  --well: #0e1633;
+  --btn-stone: #334373;
+  --btn-bevel-light: #8296ca;
+  --text: #fff7e3;
+  --text-2: #f6f1ed;
+  --text-sec: #d2daef;
+  --text-muted: #aebcde;
+  --gold: #ffcf6e;
   --gold-hover: #fff0ad;
-  --ember: #ff9a4a;
+  --ember: #ffa057;
   --slop: #bac1d1;
   --common: #8ce3bf;
   --rare: #8bcaff;
@@ -40,7 +46,7 @@
   --lime: #b9f26b;
   --px: 'Press Start 2P', monospace;
   --mono: 'Space Mono', monospace;
-  --grotesk: 'Space Grotesk', sans-serif;
+  --grotesk: 'Space Grotesk Variable', sans-serif;
   --on-gold: #1d1a17;
   --stage-bg: #0d0b0a;
   /* Semantic tokens (report 2026-10-24, B8): every age redefines these so panel text keeps 4.5:1. */
@@ -63,13 +69,13 @@
   --good: #8ce3bf;
   --bad: #ff8a80;
   --bad-well: #2a1216;
-  --plate: rgba(13, 11, 10, 0.72);
+  --plate: rgba(10, 16, 44, 0.87);
   --on-world: #e9e1d3;
-  --bubble-bg: #f3ead9;
-  --bubble-ink: #221d18;
-  --bubble-ink-2: #5c5246;
-  --bubble-accent: #9a4a1e;
-  --bubble-rule: #d4c8b4;
+  --bubble-bg: #fff0ca;
+  --bubble-ink: #25192f;
+  --bubble-ink-2: #503348;
+  --bubble-accent: #973c1f;
+  --bubble-rule: #dbb479;
 }
 /* Brass & paper: ruled parchment in brass bezels, ink and oxblood (style ladder rung 2b). */
 .stage[data-age='1'] {
@@ -294,21 +300,15 @@ p {
   -webkit-user-select: none;
 }
 
-/* Chiseled slab panel: speckled stone, bevel, stepped 6px corners. */
+/* Double pixel rim, with a brighter edge toward the sky. */
 .slab {
-  background-color: var(--stone);
-  background-image:
-    radial-gradient(var(--stone-speck-a) 1px, transparent 1.5px),
-    radial-gradient(var(--stone-speck-b) 1px, transparent 1.5px);
-  background-size:
-    7px 7px,
-    11px 11px;
-  background-position:
-    0 0,
-    3px 5px;
+  background:
+    linear-gradient(180deg, #ffffff07, transparent 64px), color-mix(in srgb, var(--stone) 96%, transparent);
   box-shadow:
-    inset 4px 4px 0 var(--bevel-light),
-    inset -4px -4px 0 var(--bevel-dark);
+    inset 0 0 0 3px var(--bevel-dark),
+    inset 0 0 0 5px var(--bevel-light),
+    inset 0 -9px var(--bevel-dark),
+    inset 0 8px var(--stone-speck-a);
   clip-path: polygon(
     0 6px,
     6px 6px,
@@ -324,32 +324,13 @@ p {
     0 calc(100% - 6px)
   );
 }
-.slab-5 {
-  box-shadow:
-    inset 3px 3px 0 var(--bevel-light),
-    inset -3px -3px 0 var(--bevel-dark);
-  clip-path: polygon(
-    0 5px,
-    5px 5px,
-    5px 0,
-    calc(100% - 5px) 0,
-    calc(100% - 5px) 5px,
-    100% 5px,
-    100% calc(100% - 5px),
-    calc(100% - 5px) calc(100% - 5px),
-    calc(100% - 5px) 100%,
-    5px 100%,
-    5px calc(100% - 5px),
-    0 calc(100% - 5px)
-  );
-}
+
 .slab-btn {
-  background-color: var(--stone-speck-a);
-  background-image: radial-gradient(var(--btn-stone) 1px, transparent 1.5px);
-  background-size: 7px 7px;
+  background: linear-gradient(180deg, var(--btn-stone), var(--stone-speck-a));
   box-shadow:
-    inset 3px 3px 0 var(--btn-bevel-light),
-    inset -3px -3px 0 var(--bevel-dark);
+    inset 0 0 0 2px var(--bevel-dark),
+    inset 0 0 0 4px var(--bevel-light),
+    inset 0 -8px 0 var(--stone);
   clip-path: polygon(
     0 4px,
     4px 4px,
@@ -374,7 +355,7 @@ p {
 }
 .title {
   font-family: var(--px);
-  font-size: 9px;
+  font-size: 11px;
   color: var(--text-2);
   text-shadow: 0 2px var(--bevel-dark);
 }
@@ -443,7 +424,7 @@ p {
   align-items: center;
   gap: 7px;
   overflow: hidden;
-  background: #1d1a17f2;
+  background: var(--stone);
   box-shadow: inset -2px -2px 0 #000;
 }
 .seg {
@@ -578,8 +559,11 @@ p {
     translate: 0 -3px;
   }
 }
-.pin-bob {
+.pin-bob > [data-pin-inner] {
   animation: pinBob 3400ms ease-in-out infinite;
+  animation-duration: inherit;
+  animation-delay: inherit;
+  pointer-events: none;
 }
 @keyframes quirkJitter {
   0% {
@@ -616,18 +600,6 @@ p {
 }
 .rays-spin {
   animation: spinRays 30s linear infinite;
-}
-@keyframes tapBob {
-  0%,
-  100% {
-    translate: 0 0;
-  }
-  50% {
-    translate: 0 -5px;
-  }
-}
-.tap-bob {
-  animation: tapBob 900ms ease-in-out infinite;
 }
 @keyframes tutPulse {
   0%,
@@ -724,7 +696,7 @@ p {
 
 /* ---- The painted look (Brass & Paper on): smooth type, flat bezels, round pins, mist instead of static. ---- */
 .stage[data-look='paint'] {
-  --px: 'Cinzel', 'Trajan Pro', Georgia, serif;
+  --px: 'Cinzel Variable', 'Trajan Pro', Georgia, serif;
   --mono: 'Alegreya Sans', 'Segoe UI', system-ui, sans-serif;
   --grotesk: 'Alegreya Sans', 'Segoe UI', system-ui, sans-serif;
   font-family: var(--mono);
@@ -735,15 +707,14 @@ p {
   font-weight: 700;
 }
 .stage[data-look='paint'] .slab,
-.stage[data-look='paint'] .slab-5,
 .stage[data-look='paint'] .slab-btn,
 .stage[data-look='paint'] .gold-btn {
   clip-path: none;
   border-radius: 4px;
 }
 .stage[data-look='paint'] .slab,
-.stage[data-look='paint'] .slab-5,
 .stage[data-look='paint'] .slab-btn {
+  background-color: var(--stone);
   background-image:
     linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(0, 0, 0, 0.06)),
     repeating-linear-gradient(180deg, transparent 0 22px, rgba(0, 0, 0, 0.035) 22px 23px);

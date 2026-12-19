@@ -42,8 +42,11 @@ export function DebtPanel() {
             TECH DEBT
           </span>
           <span style={{ fontSize: 10, color: 'var(--text-sec)' }}>
-            {g.quirks.length} bug{g.quirks.length === 1 ? '' : 's'}
+            {g.quirks.length} hallucination{g.quirks.length === 1 ? '' : 's'}
           </span>
+          <button aria-label="Close debt" className="close-x" onClick={closeAll}>
+            <Icon name="close" size={20} />
+          </button>
         </div>
         <p style={{ fontSize: 11, lineHeight: 1.6, color }}>
           {DEBT_NAMES[d.debtStage]}

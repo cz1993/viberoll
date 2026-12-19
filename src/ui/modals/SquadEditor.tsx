@@ -73,7 +73,6 @@ export function SquadEditor() {
                 key={m.id}
                 data-edslot={i}
                 title={app ? 'Empty slot' : a.name}
-                onClick={() => setSel(sel === i ? null : i)}
                 onDragOver={(e) => {
                   e.preventDefault();
                   setOver(i);
@@ -93,7 +92,10 @@ export function SquadEditor() {
                   boxShadow: `inset 3px 3px 0 ${active ? 'var(--gold)' : 'var(--bevel-dark)'},inset -3px -3px 0 var(--bevel-dark)`,
                 }}
               >
-                <span
+                <button
+                  aria-label={`Select slot ${i + 1} · ${app ? 'Empty' : a.name}`}
+                  aria-pressed={sel === i}
+                  onClick={() => setSel(sel === i ? null : i)}
                   style={{
                     width: 52,
                     height: 52,
@@ -109,7 +111,7 @@ export function SquadEditor() {
                 >
                   <Icon name={lab.icon} size={24} />
                   <small style={{ fontSize: 7, fontWeight: 700, lineHeight: 1 }}>{a.size}</small>
-                </span>
+                </button>
                 <span style={{ fontSize: 10, color: 'var(--text)', whiteSpace: 'nowrap', marginTop: 3 }}>
                   {app ? 'empty' : a.short}
                 </span>
@@ -202,7 +204,7 @@ export function SquadEditor() {
               lab = LABS[a.lab],
               color = tierVar(a.tier);
             return (
-              <div
+              <button
                 key={id}
                 onClick={() => place(id, sel ?? Math.min(named.length, d.slots - 1))}
                 draggable
@@ -259,7 +261,7 @@ export function SquadEditor() {
                 <span style={{ fontSize: 9, letterSpacing: 1, color: 'var(--gold)', whiteSpace: 'nowrap' }}>
                   {sel !== null ? `TO SLOT ${sel + 1}` : named.length < d.slots ? 'DEPLOY' : 'REPLACE'}
                 </span>
-              </div>
+              </button>
             );
           })}
         </div>

@@ -4,6 +4,7 @@ import { CHATS } from '../../game/copy';
 import { selectDerived, selectHud, useGame } from '../../game/store';
 import { useAppear } from './useAppear';
 import { worldFx } from '../../world/worldFx';
+import { Fox } from '../art/Companions';
 import { Icon } from '../Icon';
 import { tierVar } from '../format';
 
@@ -52,17 +53,20 @@ export function SquadPanel() {
     <section
       data-hud="squad"
       className={`slab${fresh ? ' rise-in' : ''}`}
-      style={{ width: 512, padding: '14px 16px', display: 'flex', flexDirection: 'column', gap: 6 }}
+      style={{ padding: '16px 20px', display: 'flex', flexDirection: 'column', gap: 6 }}
     >
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <span className="title">SQUAD · {d.members.filter((m) => m.agent.id !== 'apprentice').length}</span>
+        <span className="title">
+          <Icon name="users" size={18} /> SQUAD ·{' '}
+          {d.members.filter((m) => m.agent.id !== 'apprentice').length}
+        </span>
         <button className="link" onClick={() => useGame.getState().openPanel('squad')}>
           {Object.keys(g.agents).length > d.members.filter((m) => m.agent.id !== 'apprentice').length
             ? 'MANAGE · BENCH'
             : 'MANAGE'}
         </button>
       </div>
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: wide ? 7 : 6, rowGap: 26, paddingTop: 26 }}>
+      <div className="crew" data-count={d.members.length}>
         {d.members.map((m, i) => {
           const a = m.agent,
             app = a.id === 'apprentice',
@@ -112,7 +116,8 @@ export function SquadPanel() {
               className="hover-gold"
               style={{
                 position: 'relative',
-                width: wide ? 74 : 52,
+                width: wide ? 64 : 46,
+                flexShrink: 0,
                 display: 'flex',
                 flexDirection: 'column',
                 alignItems: 'center',
@@ -122,42 +127,44 @@ export function SquadPanel() {
             >
               <span
                 style={{
-                  width: wide ? 52 : 40,
-                  height: wide ? 52 : 40,
+                  width: d.members.length < 3 ? 52 : wide ? 42 : 34,
+                  height: d.members.length < 3 ? 52 : wide ? 42 : 34,
                   display: 'flex',
                   flexDirection: 'column',
                   alignItems: 'center',
                   justifyContent: 'center',
                   gap: 3,
-                  color: '#171411',
-                  background: lab.color,
+                  color: app ? 'var(--text-muted)' : lab.color,
+                  background: 'var(--well)',
                   boxShadow: `0 0 0 2px var(--stone), 0 0 0 4px ${app ? '#2a2520' : tierVar(a.tier)}`,
                 }}
               >
-                <Icon name={lab.icon} size={wide ? 24 : 18} />
-                {wide && (
+                {a.id === 'ember' ? <Fox /> : <Icon name={app ? 'plus' : lab.icon} size={wide ? 26 : 20} />}
+                {wide && a.id !== 'ember' && (
                   <small style={{ fontSize: 7, fontWeight: 700, letterSpacing: 0.5, lineHeight: 1 }}>
                     {a.size}
                   </small>
                 )}
               </span>
               <span
+                className="member-name"
                 style={{
-                  fontSize: 10,
+                  fontSize: 12,
                   lineHeight: 1.2,
                   color: 'var(--text)',
                   whiteSpace: 'nowrap',
                   marginTop: 3,
                 }}
               >
-                {wide ? a.short : a.short.split(' ')[0]}
+                {d.members.length < 3 ? a.name : wide ? a.short : a.short.split(' ')[0]}
               </span>
               <span
+                className="member-status"
                 style={{
-                  fontSize: 9,
+                  fontSize: 11,
                   lineHeight: 1.35,
                   color: statusColor,
-                  minHeight: 24,
+                  minHeight: 16,
                   textWrap: 'balance',
                 }}
               >
@@ -171,7 +178,7 @@ export function SquadPanel() {
                   style={{
                     position: 'absolute',
                     left: '50%',
-                    top: -22,
+                    top: -21,
                     transform: 'translateX(-50%)',
                     padding: '3px 5px',
                     fontSize: 7,
@@ -223,6 +230,7 @@ export function SquadPanel() {
             {MAINT_STEPS.map((m) => (
               <button
                 key={m}
+                aria-pressed={g.maint === m}
                 onClick={() => useGame.getState().setMaint(m)}
                 title={
                   m === 0
@@ -231,7 +239,7 @@ export function SquadPanel() {
                 }
                 style={{
                   width: 26,
-                  height: 14,
+                  height: 22,
                   background:
                     g.maint >= m && (m > 0 || g.maint === 0)
                       ? m === 0

@@ -1,12 +1,14 @@
 import { useEffect, useRef, useState, type MouseEvent, type CSSProperties } from 'react';
 import { AGENT, LABS, NODE, RELIC, SETS, TIER, TV, type SampleResult } from '../../engine';
 import { sfx } from '../../audio/sfx';
+import { DialogLayer } from '../DialogLayer';
 import { BIG, selectPacing, useGame, type Pacing } from '../../game/store';
 import { motionOff, stageEl } from '../anim';
 import { alpha, fmtC, tierVar } from '../format';
 import { posOf } from '../../world/pos';
 import { worldFx } from '../../world/worldFx';
 import { Icon } from '../Icon';
+import { ArtifactArt } from '../art/ArtifactArt';
 import { isolateRevealCard, revealEase, setRevealControls } from './revealControls';
 import { pitchLadderStep, revealSound, revealTiming, SHAKE_PERIOD_MS, splitFlipCurve } from './revealTiming';
 
@@ -25,7 +27,7 @@ interface TrayView {
   phase: Phase;
   scanIdx: number;
   passes: string;
-  extraBad: number;
+
   extraHits: number;
   leaving: boolean;
 }
@@ -44,7 +46,7 @@ class TraySeq {
   leaving = false;
   hadBig = false;
   passes = '';
-  extraBad = 0;
+
   extraHits = 0;
   private hitIndex = 0;
   private animations = new Set<Animation>();
@@ -64,7 +66,7 @@ class TraySeq {
       phase: this.phase,
       scanIdx: this.scanIdx,
       passes: this.passes,
-      extraBad: this.extraBad,
+
       extraHits: this.extraHits,
       leaving: this.leaving,
     };
@@ -117,7 +119,6 @@ class TraySeq {
     this.scanI = 0;
     this.passes =
       this.passCount > 1 ? `${this.passCount} passes · ${this.hit ? 'target hit' : 'budget spent'}` : '';
-    this.extraBad = bad.length - sb.length;
     this.extraHits = hits.length - sh.length;
     this.sync();
     this.at(0, () => {
@@ -152,7 +153,7 @@ class TraySeq {
           ),
         );
     });
-    this.at(320 + sh.length * 60, () => this.scanNext());
+    this.at(motionOff() ? 0 : 320 + sh.length * 60, () => this.scanNext());
   }
   private scanNext(): void {
     const i = this.scanI++,
@@ -193,15 +194,16 @@ class TraySeq {
       if (!slow) this.at(300, () => this.fadeBad(i));
     } else {
       sfx('tick');
-      this.cardElAt(i)
-        ?.querySelector('[data-ver]')
-        ?.animate(
-          [
-            { opacity: 0, translate: '0 6px' },
-            { opacity: 1, translate: '0 0' },
-          ],
-          { duration: 220 },
-        );
+      if (!motionOff())
+        this.cardElAt(i)
+          ?.querySelector('[data-ver]')
+          ?.animate(
+            [
+              { opacity: 0, translate: '0 6px' },
+              { opacity: 1, translate: '0 0' },
+            ],
+            { duration: 220 },
+          );
     }
     this.at(bad ? (slow ? 360 : 110) : slow ? 230 : 130, () => this.scanNext());
   }
@@ -211,7 +213,7 @@ class TraySeq {
     if (!c || c.fade) return;
     c.fade = true;
     const el = this.badElAt(i);
-    if (el) {
+    if (el && !motionOff()) {
       const p = worldFx.stagePoint(el);
       if (c.res.kind === 'caught') worldFx.debris(p[0], p[1] + 12, '#6f675c', 6, true);
       else if (c.res.kind === 'leak') {
@@ -283,6 +285,10 @@ class TraySeq {
       this.fastScan();
       return;
     }
+    if (this.phase === 'done') {
+      this.collect();
+      return;
+    }
     const c = this.cards[i];
     if (!c || isBad(c) || c.flipped || c.revealing) return;
     if (!this.queue.includes(i)) this.queue.push(i);
@@ -294,6 +300,7 @@ class TraySeq {
   }
   /** Space: whatever comes next. */
   advance(): void {
+    if (!this.cards.length || this.leaving || this.done) return;
     if (this.phase === 'scan') this.fastScan();
     else if (this.phase === 'await') this.revealAll();
     else if (this.phase === 'done') this.collect();
@@ -466,25 +473,31 @@ class TraySeq {
       if (x.kind === 'agent' || x.kind === 'caught') return [720, 392];
       return x.id ? posOf(g, x.id) : [720, 392];
     };
-    let maxT = 460;
-    this.cardEls().forEach((el, k) => {
-      const c = this.cards[+(el.dataset.card ?? -1)];
-      if (!c) return;
-      const delay = k * 50,
-        t = targetOf(c.res),
-        p = worldFx.stagePoint(el),
-        dx = t[0] - p[0],
-        dy = t[1] - p[1];
-      el.animate(
-        [
-          { transform: 'none', opacity: 1 },
-          { transform: `translate(${dx * 0.55}px,${dy * 0.55 - 30}px) scale(.5)`, opacity: 1, offset: 0.55 },
-          { transform: `translate(${dx}px,${dy}px) scale(.14)`, opacity: 0 },
-        ],
-        { duration: 640, delay, fill: 'forwards', easing: revealEase(el, '--ease-exit') },
-      );
-      maxT = Math.max(maxT, delay + 640);
-    });
+    let maxT = motionOff() ? 0 : 460;
+    if (!motionOff())
+      this.cardEls().forEach((el, k) => {
+        const c = this.cards[+(el.dataset.card ?? -1)];
+        if (!c) return;
+        const delay = k * 50,
+          t = targetOf(c.res),
+          p = worldFx.stagePoint(el),
+          cardScale = worldFx.stageRect(el).w / el.offsetWidth || 1,
+          dx = (t[0] - p[0]) / cardScale,
+          dy = (t[1] - p[1]) / cardScale;
+        el.animate(
+          [
+            { transform: 'none', opacity: 1 },
+            {
+              transform: `translate(${dx * 0.55}px,${dy * 0.55 - 30}px) scale(.5)`,
+              opacity: 1,
+              offset: 0.55,
+            },
+            { transform: `translate(${dx}px,${dy}px) scale(.14)`, opacity: 0 },
+          ],
+          { duration: 640, delay, fill: 'forwards', easing: revealEase(el, '--ease-exit') },
+        );
+        maxT = Math.max(maxT, delay + 640);
+      });
     if (this.cards.some((c) => !isBad(c))) sfx('collect');
     this.sync();
     this.at(maxT, () => {
@@ -498,7 +511,11 @@ class TraySeq {
 export function RevealTray() {
   const key = useGame((s) => (s.reveal && !s.reveal.auto ? s.reveal.key : null));
   if (!key) return null;
-  return <Tray key={key} />;
+  return (
+    <DialogLayer name="discoveries" key={key}>
+      <Tray />
+    </DialogLayer>
+  );
 }
 
 function Tray() {
@@ -513,6 +530,8 @@ function Tray() {
   const seq = useRef<TraySeq | null>(null);
   const [v, setV] = useState<TrayView | null>(null);
   const rv = reveal;
+  const first = useGame((s) => s.g.prompts === 1);
+  const tutorial = useGame((s) => !s.tutorialDone);
   useEffect(() => {
     if (!rv) return;
     const s = new TraySeq(
@@ -525,7 +544,7 @@ function Tray() {
     );
     seq.current = s;
     setRevealControls({ advance: () => s.advance() });
-    const t = setTimeout(() => s.show(), 600);
+    const t = setTimeout(() => s.show(), motionOff() ? 40 : 480);
     return () => {
       clearTimeout(t);
       s.dispose();
@@ -538,165 +557,132 @@ function Tray() {
   const T = v,
     bad = T.cards.filter(isBad),
     hits = T.cards.filter((c) => !isBad(c)),
-    nC = bad.filter((c) => c.res.kind === 'caught').length,
-    nL = bad.length - nC,
+    nC = rv.results.filter((r) => r.kind === 'caught').length,
+    nL = rv.results.filter((r) => r.kind === 'leak').length,
     anyHit = hits.length > 0,
     trayOpacity = T.leaving ? 0 : 1;
   const onBg = (e: MouseEvent) => {
     if ((e.target as HTMLElement).closest?.('[data-card]')) return;
     seq.current?.background();
   };
+  const waiting = T.phase === 'await' && p === 'all';
+  const done = T.phase === 'done';
   const foot = [
     T.phase === 'scan'
-      ? 'VERIFYING · SPACE TO SKIP'
-      : T.phase === 'await'
-        ? p === 'all'
-          ? 'TAP CARDS TO REVEAL · SPACE REVEALS ALL'
-          : 'REVEALING…'
-        : anyHit
-          ? p === 'auto'
-            ? 'COMMITTING…'
-            : 'CLICK ANYWHERE OR SPACE TO CONTINUE'
-          : 'NOTHING SURVIVED THE VERIFIER',
+      ? 'Checking cards… Tap to skip'
+      : !anyHit
+        ? 'No discoveries this time'
+        : waiting
+          ? hits.length === 1
+            ? 'Tap the card or press Space to reveal'
+            : 'Tap a card or press Space to reveal all'
+          : !done
+            ? 'Revealing…'
+            : p === 'auto'
+              ? 'Collecting…'
+              : 'Collect to place your finds on the map',
     T.passes,
     T.extraHits ? `+${T.extraHits} more pulls` : '',
   ]
     .filter(Boolean)
     .join(' · ');
+  const heading = !anyHit
+    ? nL
+      ? 'Hallucination leak'
+      : 'Slop caught'
+    : first
+      ? 'Your first discovery'
+      : hits.length === 1
+        ? 'Your pull'
+        : 'Your pulls';
   return (
     <>
-      <div
-        onClick={onBg}
-        style={{
-          position: 'absolute',
-          inset: 0,
-          background: '#0a0807e0',
-          opacity: trayOpacity,
-          transition: 'opacity .45s ease',
-        }}
-      />
+      <div className="tray-shade" onClick={onBg} style={{ opacity: trayOpacity }} />
       <div
         ref={trayRef}
+        className="reveal-tray"
+        data-size={hits.length > 6 ? 'small' : hits.length > 3 ? 'medium' : 'large'}
+        data-count={hits.length}
         onClick={onBg}
-        style={{
-          position: 'absolute',
-          left: '50%',
-          top: 146,
-          transform: 'translateX(-50%)',
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-          gap: 14,
-        }}
       >
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 10,
-            fontSize: 10,
-            letterSpacing: 2,
-            color: '#8ce3bf',
-            opacity: trayOpacity,
-            transition: 'opacity .45s',
-          }}
-        >
-          <Icon name="check-double" size={15} />
-          VERIFIER · CATCHES {Math.round(rv.before.catchRate * 100)}% OF SLOP
+        <div className="tray-heading" style={{ opacity: trayOpacity }}>
+          <h2 className="px">{heading}</h2>
+          <div>
+            <Icon name="shield" size={18} /> Verifier catches {Math.round(rv.before.catchRate * 100)}% of slop
+          </div>
         </div>
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 8,
-            minHeight: 60,
-            opacity: trayOpacity,
-            transition: 'opacity .45s',
-          }}
-        >
-          {bad.map((c) => {
-            const sc = c.scanned,
-              lk = c.res.kind === 'leak';
-            return (
-              <div
-                key={c.idx}
-                data-bad={c.idx}
-                title={
-                  lk && c.res.kind === 'leak'
-                    ? c.res.quirk.name
-                    : c.res.kind === 'caught' && c.res.grounded
-                      ? 'Slop · grounded by a duplicate'
-                      : 'Slop · rejected'
-                }
-                style={{
-                  width: 42,
-                  height: 58,
-                  display: 'flex',
-                  flexDirection: 'column',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  gap: 5,
-                  background: sc ? (lk ? 'var(--bad-well)' : 'var(--well)') : 'var(--card-back)',
-                  boxShadow: 'inset 2px 2px 0 var(--card-rim), inset -2px -2px 0 var(--bevel-dark)',
-                  color: sc && lk ? 'var(--bad)' : 'var(--text-muted)',
-                  opacity: c.fade ? 0 : 1,
-                  transform: c.fade
-                    ? lk
-                      ? 'translateY(-14px) scale(.7)'
-                      : 'translateY(16px) scale(.75)'
-                    : 'none',
-                  transition: 'opacity .45s ease, transform .45s ease',
-                }}
-              >
-                <Icon name={sc ? (lk ? 'bug' : 'close') : 'diamond-gem'} size={16} />
-                <span className="px" style={{ fontSize: 5, lineHeight: 1 }}>
-                  {sc ? (lk ? 'LEAK' : c.res.kind === 'caught' && c.res.grounded ? 'GRND' : 'SLOP') : '?'}
-                </span>
-              </div>
-            );
-          })}
-          <span style={{ fontSize: 10, letterSpacing: 1, color: '#c9bfae', marginLeft: 6 }}>
-            {bad.length ? `${nC + T.extraBad} rejected${nL ? ` · ${nL} leaked` : ''}` : 'no slop this time'}
-          </span>
-        </div>
-        <div
-          style={{
-            position: 'relative',
-            display: 'flex',
-            gap: 12,
-            padding: '8px 0',
-            minHeight: anyHit ? 244 : 0,
-          }}
-        >
-          <div
-            style={{
-              position: 'absolute',
-              top: 0,
-              bottom: 0,
-              left: T.scanIdx >= 0 ? `${((T.scanIdx + 0.5) / Math.max(1, hits.length)) * 100}%` : '0%',
-              width: 3,
-              background: '#8ce3bf',
-              boxShadow: '0 0 12px #8ce3bf, 0 0 30px #8ce3bf88',
-              opacity: T.scanIdx >= 0 ? 1 : 0,
-              transition: 'left .18s linear, opacity .2s',
-            }}
-          />
-          {hits.map((c) => (
-            <TrayCard key={c.idx} c={c} phase={T.phase} onTap={() => seq.current?.tapCard(c.idx)} />
+        {bad.length > 0 && (
+          <div className="rejects" style={{ opacity: trayOpacity }}>
+            {bad.map((c) => {
+              const sc = c.scanned,
+                lk = c.res.kind === 'leak';
+              return (
+                <div
+                  key={c.idx}
+                  data-bad={c.idx}
+                  title={
+                    lk && c.res.kind === 'leak'
+                      ? c.res.quirk.name
+                      : c.res.kind === 'caught' && c.res.grounded
+                        ? 'Slop · grounded by a duplicate'
+                        : 'Slop · rejected'
+                  }
+                  style={{
+                    width: 42,
+                    height: 58,
+                    display: 'flex',
+                    flexDirection: 'column',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: 5,
+                    background: sc ? (lk ? 'var(--bad-well)' : 'var(--well)') : 'var(--card-back)',
+                    boxShadow: 'inset 2px 2px 0 var(--card-rim), inset -2px -2px 0 var(--bevel-dark)',
+                    color: sc && lk ? 'var(--bad)' : 'var(--text-muted)',
+                    opacity: c.fade ? 0 : 1,
+                    transform: c.fade
+                      ? lk
+                        ? 'translateY(-14px) scale(.7)'
+                        : 'translateY(16px) scale(.75)'
+                      : 'none',
+                    transition: 'opacity .45s ease, transform .45s ease',
+                  }}
+                >
+                  <Icon name={sc ? (lk ? 'bug' : 'close') : 'diamond-gem'} size={16} />
+                  <span className="px" style={{ fontSize: 5, lineHeight: 1 }}>
+                    {sc ? (lk ? 'LEAK' : c.res.kind === 'caught' && c.res.grounded ? 'GRND' : 'SLOP') : '?'}
+                  </span>
+                </div>
+              );
+            })}
+            <span className="reject-count">
+              {bad.length ? `${nC} rejected${nL ? ` · ${nL} leaked` : ''}` : 'no slop this time'}
+            </span>
+          </div>
+        )}
+        <div className="card-row">
+          {hits.map((c, i) => (
+            <TrayCard
+              scanning={T.scanIdx === i}
+              key={c.idx}
+              c={c}
+              phase={T.phase}
+              onTap={() => seq.current?.tapCard(c.idx)}
+            />
           ))}
         </div>
-        <div
-          style={{
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'center',
-            gap: 10,
-            minHeight: 66,
-            opacity: trayOpacity,
-            transition: 'opacity .45s',
-          }}
-        >
-          {T.phase === 'done' && !T.leaving && anyHit && (
+        <div className="tray-actions" style={{ opacity: trayOpacity }}>
+          {waiting && hits.length > 1 && (
+            <button
+              className="gold-btn"
+              onClick={(e) => {
+                e.stopPropagation();
+                seq.current?.advance();
+              }}
+            >
+              REVEAL ALL
+            </button>
+          )}
+          {done && !T.leaving && anyHit && (
             <button
               data-tut="collect"
               className="gold-btn"
@@ -708,9 +694,19 @@ function Tray() {
               COLLECT
             </button>
           )}
-          <span style={{ fontSize: 10, letterSpacing: 1.5, color: '#c9bfae', textShadow: '0 2px #000' }}>
-            {foot}
-          </span>
+          <span role="status">{foot}</span>
+          {tutorial && (
+            <button
+              className="skip-guide"
+              onClick={(e) => {
+                e.stopPropagation();
+                useGame.getState().skipTutorial();
+                if (waiting) seq.current?.advance();
+              }}
+            >
+              Skip tutorial
+            </button>
+          )}
         </div>
       </div>
     </>
@@ -718,7 +714,17 @@ function Tray() {
 }
 
 /** One card: an age-specific back with a "?" (verified stamp once scanned), a coloured face once flipped (prototype cardView). */
-function TrayCard({ c, phase, onTap }: { c: Card; phase: Phase; onTap: () => void }) {
+function TrayCard({
+  c,
+  phase,
+  onTap,
+  scanning,
+}: {
+  c: Card;
+  phase: Phase;
+  onTap: () => void;
+  scanning: boolean;
+}) {
   const res = c.res,
     bad = isBad(c),
     n = res.kind !== 'caught' && res.kind !== 'leak' && res.kind !== 'agent' && res.id ? NODE[res.id] : null;
@@ -781,160 +787,65 @@ function TrayCard({ c, phase, onTap }: { c: Card; phase: Phase; onTap: () => voi
     subColor = col;
     art = n.art;
   }
-  const setIcon = n && n.set && !bad ? SETS[n.set]?.icon : null;
   return (
-    <div
+    <button
+      type="button"
+      aria-label={c.flipped ? [label, title, sub].join(' · ') : 'Reveal card'}
+      tabIndex={tapme ? 0 : -1}
       data-card={c.idx}
+      data-scanning={scanning || undefined}
       data-tapme={tapme ? '1' : '0'}
-      className={tapme ? 'tap-bob' : undefined}
+      className="pull-card"
       onClick={(e) => {
         e.stopPropagation();
         onTap();
       }}
-      style={
-        {
-          width: 120,
-          height: 228,
-          perspective: 800,
-          cursor: tapme ? 'pointer' : 'default',
-          '--reveal-tier': hint,
-          '--reveal-glow': glow,
-        } as CSSProperties
-      }
+      style={{ '--reveal-tier': hint, '--reveal-glow': glow } as CSSProperties}
     >
-      <div
-        data-inner="1"
-        style={{
-          position: 'relative',
-          width: '100%',
-          height: '100%',
-          transformStyle: 'preserve-3d',
-          transform: c.flipped ? 'rotateY(180deg)' : 'rotateY(0deg)',
-        }}
-      >
-        <div
-          className={`face reveal-material${res.kind === 'relic' ? ' relic-rim' : ''}`}
-          data-back="1"
-          style={{
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: 14,
-          }}
-        >
-          <span className="px" style={{ fontSize: 28, color: hint }}>
+      <span data-inner="1" style={{ transform: c.flipped ? 'rotateY(180deg)' : 'rotateY(0deg)' }}>
+        <span data-back="1" className={`face reveal-material${res.kind === 'relic' ? ' relic-rim' : ''}`}>
+          <span className="mystery-sigil px" style={{ color: hint }}>
             ?
           </span>
-          <span
-            data-ver="1"
-            style={{
-              display: c.scanned && !bad ? 'flex' : 'none',
-              alignItems: 'center',
-              gap: 4,
-              fontSize: 9,
-              letterSpacing: 1,
-              color: 'var(--good)',
-            }}
-          >
-            <Icon name="check" size={11} />
-            VERIFIED
+          <span data-ver="1" style={{ visibility: c.scanned && !bad ? 'visible' : 'hidden' }}>
+            <Icon name="check-double" size={16} /> VERIFIED
           </span>
-          {tapme && (
-            <span
-              className="px"
-              style={{ position: 'absolute', bottom: 12, fontSize: 8, color: 'var(--gold)' }}
-            >
-              TAP
-            </span>
-          )}
-        </div>
-        <div
-          className={`face reveal-material${res.kind === 'relic' ? ' relic-rim' : ''}`}
-          style={{
-            transform: 'rotateY(180deg)',
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'center',
-            padding: '12px 8px 10px',
-            gap: 7,
-            textAlign: 'center',
-            color,
-          }}
+          {tapme && <span className="turn-card px">REVEAL</span>}
+        </span>
+        <span
+          className={`face reveal-material result-face${res.kind === 'relic' ? ' relic-rim' : ''}`}
+          style={{ color }}
         >
-          <span
-            style={{
-              fontSize: 8,
-              letterSpacing: 0.3,
-              color: 'var(--on-tier)',
-              background: tierVar(res.tier),
-              padding: '2px 3px',
-            }}
-          >
+          <span className="pull-tier" style={{ background: tierVar(res.tier) }}>
             {label}
           </span>
-          <span
-            style={{ width: 58, height: 58, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
-          >
+          <span className="pull-art">
             {av ? (
-              <span
-                style={{
-                  width: 54,
-                  height: 54,
-                  display: 'flex',
-                  flexDirection: 'column',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  gap: 3,
-                  color: 'var(--text)',
-                  background: 'var(--well)',
-                  border: `2px solid ${av.color}`,
-                }}
-              >
-                <Icon name={av.icon} size={26} />
-                <small style={{ fontSize: 7, fontWeight: 700, lineHeight: 1 }}>{av.size}</small>
+              <span style={{ color: av.color }}>
+                <Icon name={av.icon} size={38} />
+                <small>{av.size}</small>
               </span>
             ) : (
-              art && <Icon name={art} size={40} />
+              art && <ArtifactArt name={art} size={52} />
             )}
           </span>
-          <span style={{ fontSize: 11, lineHeight: 1.35, color: 'var(--text)', minHeight: 30 }}>{title}</span>
-          <span style={{ fontSize: 10, color: subColor }}>{sub}</span>
+          <strong className="pull-name">{title}</strong>
+          {n && res.kind === 'discovery' && <span className="pull-blurb">{n.blurb}</span>}
+          <span className="pull-bonus" style={{ color: subColor }}>
+            {sub}
+          </span>
           {upText && (
-            <span
-              className="px"
-              style={{
-                padding: '3px 4px',
-                fontSize: 6,
-                lineHeight: 1.4,
-                color: 'var(--on-tier)',
-                background: color,
-                whiteSpace: 'nowrap',
-              }}
-            >
+            <span className="pull-tier" style={{ background: color }}>
               {upText}
             </span>
           )}
-          <span style={{ fontSize: 8, letterSpacing: 0.5, color: 'var(--text-muted)', marginTop: 'auto' }}>
+          <span className="pull-credit">
+            {n?.set && <Icon name={SETS[n.set].icon} size={14} />}{' '}
             {res.memberName ? `by ${res.memberName}` : ''}
           </span>
-          {setIcon && (
-            <span style={{ position: 'absolute', top: 26, right: 9, width: 12, height: 12 }}>
-              <Icon name={setIcon} size={12} color="var(--lime)" />
-            </span>
-          )}
-          <span
-            data-flash="1"
-            style={{
-              position: 'absolute',
-              inset: 0,
-              background: '#ffffff',
-              opacity: 0,
-              pointerEvents: 'none',
-            }}
-          />
-        </div>
-      </div>
-    </div>
+          <span data-flash="1" />
+        </span>
+      </span>
+    </button>
   );
 }

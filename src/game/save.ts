@@ -18,6 +18,8 @@ export interface SaveFile {
   /** Player's motion preference; null follows the OS setting. */
   reduceMotion?: boolean | null;
   tutorialDone: boolean;
+  tutorialStep?: number;
+  tutStokes?: number;
   /** Onboarding beats already acted on or dismissed (game/beats.ts). */
   beatsDone?: string[];
 }
@@ -81,6 +83,8 @@ export function loadSave(storage: SaveStorage | null): SaveFile | null {
       sound: data.sound ?? true,
       reduceMotion: data.reduceMotion ?? null,
       tutorialDone: data.tutorialDone ?? false,
+      tutorialStep: data.tutorialStep,
+      tutStokes: data.tutStokes,
       beatsDone: data.beatsDone ?? [],
     };
   } catch {

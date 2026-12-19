@@ -8,11 +8,14 @@ Spend your discoveries on a bigger squad, cheaper attempts or better checks. Gui
 
 ## Start playing
 
-1. Watch the opening or select **Skip intro**. Press **Esc** to skip with the keyboard.
-2. Type a wish and press **Enter**, or click to start.
-3. Reveal your first discovery and collect it. Press **Space** or choose **PROMPT** for another attempt. Click the fire to earn tokens.
+1. Choose **Start Game**. The **Prologue** and **How to play** are optional.
+2. Enter a wish or keep the suggestion, then choose **Begin**.
+3. Tap the glowing card to reveal it. Choose **Collect** to place your discovery on the map.
+4. Stoke the fire for tokens. Use **Prompt** to try again. **Space** advances a reveal or starts the next prompt.
 
-The game works best on a large screen. The models are fictional and run on game rules. No account, payment or AI service key is required. Progress stays in this browser, with up to eight hours of progress while away. Clearing site data removes the save.
+Use the magnifier to enlarge the map, then drag or scroll to inspect discoveries. **Esc** closes the current panel. In portrait mode, panels appear along the bottom as they unlock. The lightning button changes motion settings.
+
+The models are fictional and run on game rules. No account, payment or AI service key is required. Progress stays in this browser, with up to eight hours of progress while away. Clearing site data removes the save.
 
 ## Run locally
 
@@ -39,4 +42,4 @@ pnpm preview
 - [Interface](src/ui/), [island](src/world/), [story](src/story/) and [sound](src/audio/) render the game with React, Canvas, Three.js and Web Audio.
 - [Simulator](src/sim/) plays scripted sessions without a browser. See [testing and releases](docs/README.md) for commands.
 
-The [third-party notices](public/licenses/) cover pixelarticons and pixelfx. The production build also includes the bundled dependency licenses. The interface requests fonts from Google Fonts.
+The [third-party notices](public/licenses/) cover pixelarticons, pixelfx and the bundled fonts. The production build also includes the bundled dependency licenses. Fontsource packages the typefaces locally.

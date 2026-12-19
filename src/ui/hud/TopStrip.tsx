@@ -5,8 +5,9 @@ import { useAppear } from './useAppear';
 import { alpha, fmtC, secs, tierVar } from '../format';
 import { Icon } from '../Icon';
 import { Counter } from '../Counter';
-import { Tally } from '../Tally';
+import { Wordmark } from '../art/Wordmark';
 
+import { motionOff } from '../anim';
 import { debtColor } from '../format';
 
 /** Seed line and the CODEX button (top-left). */
@@ -16,41 +17,13 @@ export function SeedLine() {
   const d = useGame(selectDerived);
   const codex = useGame(selectHud).codex;
   const freshCodex = useAppear('codex', codex);
-  const text = seed.length > 13 ? `${seed.slice(0, 13)}…` : seed;
   return (
-    <div
-      style={{
-        position: 'absolute',
-        left: 28,
-        top: 24,
-        display: 'flex',
-        flexDirection: 'column',
-        gap: 12,
-        alignItems: 'flex-start',
-      }}
-    >
-      <div
-        className="px plate"
-        style={{
-          fontSize: 12,
-          lineHeight: 1.4,
-          letterSpacing: 0.5,
-          display: 'flex',
-          alignItems: 'center',
-        }}
-      >
-        &gt; {text}
-        <span
-          className="blink"
-          style={{
-            display: 'inline-block',
-            width: 10,
-            height: 13,
-            background: 'var(--on-world)',
-            marginLeft: 4,
-          }}
-        />
-      </div>
+    <div className="world-name">
+      <Wordmark />
+      <span className="seed-line" title={seed}>
+        <Icon name="terminal" size={17} />
+        <b>{seed}</b>
+      </span>
       {codex && (
         <button
           data-hud="codex"
@@ -66,7 +39,7 @@ export function SeedLine() {
             color: 'var(--text)',
           }}
         >
-          <Icon name="chart-bar-big" size={15} color="var(--gold)" />
+          <Icon name="book-open" size={15} color="var(--gold)" />
           CODEX · {d.codexN}/{NODES.filter((n) => n.age === g.age).length}
         </button>
       )}
@@ -86,60 +59,36 @@ export function ChapterPlaque() {
   return (
     <button
       data-hud="chapter"
-      className={`slab slab-5${freshCh ? ' rise-in' : ''}`}
+      className={`chapter slab${freshCh ? ' rise-in' : ''}`}
       onClick={() => useGame.getState().openPanel('road')}
       title="The road ahead"
-      style={{
-        position: 'absolute',
-        left: '50%',
-        top: 22,
-        transform: 'translateX(-50%)',
-        padding: '12px 22px',
-        textAlign: 'center',
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        gap: 8,
-      }}
     >
-      <div
-        className="px"
-        style={{
-          fontSize: 12,
-          lineHeight: 1.5,
-          color: 'var(--gold)',
-          textShadow: '0 2px var(--bevel-dark)',
-          textTransform: 'uppercase',
-          letterSpacing: 1,
-          whiteSpace: 'nowrap',
-        }}
-      >
-        {ch.name}
+      <div className="age-line">
+        <Icon name="map" size={16} />
+        {AGES[g.age].name} · {ch.n}
+        <Icon name="chevron-right" size={16} />
       </div>
-      {g.age > 0 && (
-        <span style={{ fontSize: 9, letterSpacing: 1.5, color: 'var(--text-muted)', marginTop: -4 }}>
-          {AGES[g.age].name.toUpperCase()}
+      <span className="px chapter-name">{ch.name}</span>
+      <div className="chapter-track">
+        <span className="bar">
+          <i style={{ width: Math.max(2, ep.chFrac * 100) + '%' }} />
         </span>
-      )}
-      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-        <Tally frac={ep.chFrac} strokes={15} title="This chapter" />
-        <span style={{ fontSize: 9, letterSpacing: 1, color: 'var(--text-sec)', whiteSpace: 'nowrap' }}>
-          {word}
-        </span>
-        <span style={{ display: 'flex', gap: 5, marginLeft: 2 }}>
-          {ep.omens.map((o) => (
-            <i
-              key={o.id}
-              style={{
-                width: 7,
-                height: 7,
-                transform: 'rotate(45deg)',
-                background: o.met ? tierVar('mythic') : 'transparent',
-                border: `1px ${o.state === 'sealed' ? 'dashed' : 'solid'} ${o.met ? tierVar('mythic') : o.state === 'stirring' ? tierVar('ssr') : 'var(--bevel-light)'}`,
-              }}
-            />
-          ))}
-        </span>
+        <span>{word}</span>
+        {ep.omens.map((o) => (
+          <i
+            className="omen"
+            key={o.id}
+            style={{
+              background: o.met ? tierVar('mythic') : 'transparent',
+              borderColor: o.met
+                ? tierVar('mythic')
+                : o.state === 'stirring'
+                  ? tierVar('ssr')
+                  : 'var(--bevel-light)',
+              borderStyle: o.state === 'sealed' ? 'dashed' : 'solid',
+            }}
+          />
+        ))}
       </div>
     </button>
   );
@@ -149,7 +98,7 @@ export function ChapterPlaque() {
 export function ResourcePlaque() {
   const g = useGame((s) => s.g);
   const sound = useGame((s) => s.sound);
-  const reduceMotion = useGame((s) => s.reduceMotion);
+  const reduceMotion = useGame((s) => s.reduceMotion) ?? motionOff();
   const nudged = useGame((s) => s.now - s.nudgeAt < 1000);
   const d = useGame(selectDerived);
   const hud = useGame(selectHud),
@@ -157,18 +106,7 @@ export function ResourcePlaque() {
   const pips = Math.max(0, Math.min(5, Math.floor(g.compute / Math.max(1, d.passCost))));
   const low = nudged;
   return (
-    <div
-      data-hud="res"
-      className="slab slab-5"
-      style={{
-        position: 'absolute',
-        right: 24,
-        top: 22,
-        display: 'flex',
-        alignItems: 'stretch',
-        padding: '12px 6px',
-      }}
-    >
+    <div data-hud="res" className="resources slab">
       <div
         style={{
           display: 'flex',
@@ -198,8 +136,8 @@ export function ResourcePlaque() {
               <i
                 key={i}
                 style={{
-                  width: 10,
-                  height: 10,
+                  width: 16,
+                  height: 14,
                   background: i < pips ? 'var(--gold)' : 'var(--well)',
                   boxShadow:
                     i < pips ? `0 0 6px ${alpha('var(--gold)', 0.53)}` : 'inset 1px 1px 0 var(--bevel-dark)',
@@ -210,7 +148,7 @@ export function ResourcePlaque() {
         )}
         <span
           style={{
-            fontSize: 10,
+            fontSize: 12,
             color: 'var(--text-sec)',
             display: 'flex',
             gap: 6,
@@ -249,7 +187,7 @@ export function ResourcePlaque() {
             <Counter value={g.insight} format={fmtC} />
           </strong>
           <span
-            style={{ fontSize: 10, color: 'var(--text-sec)', display: 'flex', gap: 6, alignItems: 'center' }}
+            style={{ fontSize: 12, color: 'var(--text-sec)', display: 'flex', gap: 6, alignItems: 'center' }}
           >
             <Icon name="sparkles" size={11} color={tierVar('mythic')} />
             insight
@@ -285,7 +223,7 @@ export function ResourcePlaque() {
           </strong>
           <span
             style={{
-              fontSize: 10,
+              fontSize: 12,
               color: 'var(--text-sec)',
               display: 'flex',
               gap: 6,
@@ -325,7 +263,8 @@ export function ResourcePlaque() {
       </button>
       <button
         onClick={() => useGame.getState().toggleMotion()}
-        aria-label={reduceMotion ? 'Motion reduced' : 'Reduce motion'}
+        aria-label="Reduce motion"
+        aria-pressed={reduceMotion}
         title={reduceMotion ? 'Motion reduced · click for full motion' : 'Full motion · click to reduce'}
         className="hover-gold"
         style={{
@@ -379,11 +318,10 @@ export function StatusPills() {
   const vis = chips.length > 4 ? chips.slice(0, 3) : chips;
   return (
     <div
+      className="conditions"
       style={{
         position: 'absolute',
-        left: 240,
-        top: 20,
-        width: 340,
+        width: 300,
         display: 'grid',
         gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
         gap: '6px 8px',
@@ -401,7 +339,7 @@ export function StatusPills() {
             style={{
               flex: 1,
               minWidth: 0,
-              fontSize: 10,
+              fontSize: 12,
               letterSpacing: 0.5,
               color: c.color,
               whiteSpace: 'nowrap',
@@ -443,7 +381,7 @@ export function StatusPills() {
           className="pill pill-pop"
           style={{ boxShadow: 'inset 3px 0 0 var(--text-sec), inset -2px -2px 0 #000' }}
         >
-          <span style={{ fontSize: 10, color: 'var(--text-sec)', letterSpacing: 1 }}>
+          <span style={{ fontSize: 12, color: 'var(--text-sec)', letterSpacing: 1 }}>
             +{chips.length - 3} MORE
           </span>
         </div>
