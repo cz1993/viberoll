@@ -1,0 +1,42 @@
+# VibeRoll
+
+[**Play VibeRoll**](https://ci-zhu.com/viberoll/) · [Project notes](https://ci-zhu.com/#viberoll)
+
+Your first model has a campfire, a few tokens and an island hidden in fog. Press **PROMPT** to see what it finds. A flint tool can unlock a new craft. A hallucination that slips past the verifier can leave you paying for repairs.
+
+Spend your discoveries on a bigger squad, cheaper attempts or better checks. Guide the island through the Stone Age, Brass & Paper, the Terminal Age and the Glass Age.
+
+## Start playing
+
+1. Watch the opening or select **Skip intro**. Press **Esc** to skip with the keyboard.
+2. Type a wish and press **Enter**, or click to start.
+3. Reveal your first discovery and collect it. Press **Space** or choose **PROMPT** for another attempt. Click the fire to earn tokens.
+
+The game works best on a large screen. The models are fictional and run on game rules. No account, payment or AI service key is required. Progress stays in this browser, with up to eight hours of progress while away. Clearing site data removes the save.
+
+## Run locally
+
+Use Node.js 24 and pnpm 11.9.0.
+
+```sh
+pnpm install --frozen-lockfile
+pnpm dev
+```
+
+Open [localhost:5173/viberoll/](http://localhost:5173/viberoll/). Development mode adds a settings button with a faster clock and a sandbox.
+
+```sh
+pnpm test
+pnpm lint && pnpm format:check && pnpm typecheck
+pnpm build
+pnpm preview
+```
+
+## Explore the code
+
+- [Engine](src/engine/) holds the seeded TypeScript rules, content and progression. The [parity test](src/engine/__tests__/parity.test.ts) replays a session against the original version 13 engine. New games use rules version 16.
+- [Game store](src/game/) connects the rules to the clock, browser saves and tutorial.
+- [Interface](src/ui/), [island](src/world/), [story](src/story/) and [sound](src/audio/) render the game with React, Canvas, Three.js and Web Audio.
+- [Simulator](src/sim/) plays scripted sessions without a browser. See [testing and releases](docs/README.md) for commands.
+
+The [third-party notices](public/licenses/) cover pixelarticons and pixelfx. The production build also includes the bundled dependency licenses. The interface requests fonts from Google Fonts.

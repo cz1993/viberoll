@@ -3,5 +3,7 @@ dist
 coverage
 .DS_Store
 *.local
-.claude/*.local.json
+.claude/
+.env*
+*.tgz
 *.tsbuildinfo

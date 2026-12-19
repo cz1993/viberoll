@@ -1,0 +1,1014 @@
+/* Era 0 · stone age design tokens and primitives (README "Design tokens"). */
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Space+Mono:wght@400;700&family=Space+Grotesk:wght@400;500;700&family=Cinzel:wght@500;700&family=Alegreya+Sans:wght@400;500;700&display=swap');
+
+:root {
+  --ease-enter: cubic-bezier(0.05, 0.7, 0.1, 1);
+  --ease-exit: cubic-bezier(0.3, 0, 0.8, 0.15);
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-pop: cubic-bezier(0.2, 0.8, 0.2, 1.3);
+  --ease-flip-big: cubic-bezier(0.3, 1.4, 0.5, 1);
+  --ease-spring: linear(0, 0.42 12%, 0.82 25%, 1.04 40%, 1.06 48%, 1.01 65%, 0.995 80%, 1);
+  --ease-flip-small: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --card-face: #3b3631;
+  --card-back: #3b3631;
+  --card-rim: #6d655b;
+  --card-texture: radial-gradient(#403b35 1px, transparent 1.5px);
+  --card-texture-size: 7px 7px;
+  --card-radius: 0px;
+  --stone: #3b3631;
+  --stone-speck-a: #4a443d;
+  --stone-speck-b: #2e2a26;
+  --bevel-light: #6d655b;
+  --bevel-dark: #1d1a17;
+  --well: #2a2622;
+  --btn-stone: #56504a;
+  --btn-bevel-light: #8a8278;
+  --text: #f3ead9;
+  --text-2: #e9e1d3;
+  --text-sec: #c9bfae;
+  --text-muted: #b3a897;
+  --gold: #ffcf77;
+  --gold-hover: #fff0ad;
+  --ember: #ff9a4a;
+  --slop: #bac1d1;
+  --common: #8ce3bf;
+  --rare: #8bcaff;
+  --ssr: #ffde86;
+  --mythic: #cf99ff;
+  --bug: #ff8a80;
+  --bug-2: #ff5f7a;
+  --lime: #b9f26b;
+  --px: 'Press Start 2P', monospace;
+  --mono: 'Space Mono', monospace;
+  --grotesk: 'Space Grotesk', sans-serif;
+  --on-gold: #1d1a17;
+  --stage-bg: #0d0b0a;
+  /* Semantic tokens (report 2026-10-24, B8): every age redefines these so panel text keeps 4.5:1. */
+  --tier-slop: #bac1d1;
+  --tier-common: #8ce3bf;
+  --tier-rare: #8bcaff;
+  --tier-ssr: #ffde86;
+  --tier-legendary: #ff86c1;
+  --tier-mythic: #cf99ff;
+  --on-tier: #1d1a17;
+  --debt-0: #f3ead9;
+  --debt-1: #ffcf77;
+  --debt-2: #ffb27a;
+  --debt-3: #ff9a97;
+  --debt-4: #ff5f7a;
+  --branch-context: #7aa8ff;
+  --branch-inference: #ffb454;
+  --branch-swarm: #c792ea;
+  --branch-verifier: #5fd4c4;
+  --good: #8ce3bf;
+  --bad: #ff8a80;
+  --bad-well: #2a1216;
+  --plate: rgba(13, 11, 10, 0.72);
+  --on-world: #e9e1d3;
+  --bubble-bg: #f3ead9;
+  --bubble-ink: #221d18;
+  --bubble-ink-2: #5c5246;
+  --bubble-accent: #9a4a1e;
+  --bubble-rule: #d4c8b4;
+}
+/* Brass & paper: ruled parchment in brass bezels, ink and oxblood (style ladder rung 2b). */
+.stage[data-age='1'] {
+  --card-face: #e9dcbc;
+  --card-back: #e9dcbc;
+  --card-rim: #e6c27a;
+  --card-texture: repeating-linear-gradient(transparent 0 23px, #d8c9a5 23px 24px);
+  --card-texture-size: auto;
+  --card-radius: 8px;
+
+  --tier-slop: #474c58;
+  --tier-common: #115340;
+  --tier-rare: #1a4f8f;
+  --tier-ssr: #6b4400;
+  --tier-legendary: #8a2357;
+  --tier-mythic: #6a2fa0;
+  --on-tier: #f5efe0;
+  --debt-0: #2b1d0e;
+  --debt-1: #6b4400;
+  --debt-2: #7f3a10;
+  --debt-3: #8f2626;
+  --debt-4: #8a1538;
+  --branch-context: #244c90;
+  --branch-inference: #6f4100;
+  --branch-swarm: #5f3390;
+  --branch-verifier: #0f5a53;
+  --good: #1f4a14;
+  --bad: #8f2626;
+  --bad-well: #f0d6cf;
+  --lime: #1f4a14;
+  --ember: #9a4a1e;
+  --plate: rgba(233, 220, 188, 0.86);
+  --on-world: #2b1d0e;
+  --bubble-bg: #f5efe0;
+  --bubble-ink: #2b1d0e;
+  --bubble-ink-2: #4a3519;
+  --bubble-accent: #6b2a17;
+  --bubble-rule: #d8c9a5;
+  --stone: #e9dcbc;
+  --stone-speck-a: #d8c9a5;
+  --stone-speck-b: #c9b68e;
+  --bevel-light: #e6c27a;
+  --bevel-dark: #6b4a17;
+  --well: #d8c9a5;
+  --btn-stone: #c9b68e;
+  --btn-bevel-light: #e6c27a;
+  --text: #2b1d0e;
+  --text-2: #3a2a10;
+  --text-sec: #4a3519;
+  --text-muted: #5a3d12;
+  --gold: #6b2a17;
+  --gold-hover: #8a3a1f;
+  --on-gold: #f5efe0;
+  --stage-bg: #1a1208;
+}
+.stage[data-age='2'] {
+  --card-face: #06140a;
+  --card-back: #06140a;
+  --card-rim: #2bd46a;
+  --card-texture: repeating-linear-gradient(transparent 0 3px, #030a05 3px 4px);
+  --card-texture-size: auto;
+  --card-radius: 14px;
+
+  --stone: #06140a;
+  --stone-speck-a: #0a1f10;
+  --stone-speck-b: #030a05;
+  --bevel-light: #2bd46a;
+  --bevel-dark: #020604;
+  --well: #030a05;
+  --btn-stone: #0a1f10;
+  --btn-bevel-light: #4fbf6d;
+  --text: #a8ffbd;
+  --text-2: #7dff9b;
+  --text-sec: #4fbf6d;
+  --text-muted: #2bd46a;
+  --gold: #ffe27a;
+  --gold-hover: #fff2b0;
+  --on-gold: #020604;
+  --stage-bg: #020604;
+  --tier-slop: #6f8f78;
+  --tier-common: #7dff9b;
+  --tier-rare: #5ff0ff;
+  --tier-ssr: #ffe27a;
+  --tier-legendary: #ff86c1;
+  --tier-mythic: #ff6fd8;
+  --on-tier: #020604;
+  --debt-0: #a8ffbd;
+  --debt-1: #ffe27a;
+  --debt-2: #ffb27a;
+  --debt-3: #ff9a97;
+  --debt-4: #ff5f7a;
+  --branch-context: #5ff0ff;
+  --branch-inference: #ffb454;
+  --branch-swarm: #d6a6ff;
+  --branch-verifier: #7dff9b;
+  --good: #7dff9b;
+  --bad: #ff8a80;
+  --bad-well: #2a1216;
+  --plate: rgba(2, 6, 4, 0.78);
+  --on-world: #a8ffbd;
+  --bubble-bg: #a8ffbd;
+  --bubble-ink: #020604;
+  --bubble-ink-2: #0a3a1c;
+  --bubble-accent: #0a5a2c;
+  --bubble-rule: #4fbf6d;
+  background: #020604;
+}
+.stage[data-age='2']::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(#00000000 0 2px, #00000033 2px 3px);
+  mix-blend-mode: multiply;
+  z-index: 60;
+}
+.stage[data-age='3'] {
+  --card-face: #0b1a2acc;
+  --card-back: #0b1a2acc;
+  --card-rim: #8fd8e8;
+  --card-texture: linear-gradient(135deg, #16304a, transparent 48%);
+  --card-texture-size: auto;
+  --card-radius: 16px;
+
+  --stone: #0e2236;
+  --stone-speck-a: #16304a;
+  --stone-speck-b: #0b1a2a;
+  --bevel-light: #8fd8e8;
+  --bevel-dark: #061320;
+  --well: #0b1a2a;
+  --btn-stone: #16304a;
+  --btn-bevel-light: #bff8ff;
+  --text: #e9ecf5;
+  --text-2: #d6e4f2;
+  --text-sec: #8fa7bf;
+  --text-muted: #8597ad;
+  --gold: #5ff0ff;
+  --gold-hover: #bff8ff;
+  --on-gold: #061320;
+  --stage-bg: #070c1d;
+  --tier-slop: #8f97b3;
+  --tier-common: #8ce3bf;
+  --tier-rare: #8bcaff;
+  --tier-ssr: #ffde86;
+  --tier-legendary: #ff86c1;
+  --tier-mythic: #ff6fd8;
+  --on-tier: #061320;
+  --debt-0: #e9ecf5;
+  --debt-1: #ffde86;
+  --debt-2: #ffb27a;
+  --debt-3: #ff9a97;
+  --debt-4: #ff5f7a;
+  --branch-context: #8bcaff;
+  --branch-inference: #ffb454;
+  --branch-swarm: #d6a6ff;
+  --branch-verifier: #5fd4c4;
+  --good: #8ce3bf;
+  --bad: #ff8a80;
+  --bad-well: #2a1216;
+  --plate: rgba(7, 12, 29, 0.78);
+  --on-world: #e9ecf5;
+  --bubble-bg: #e9ecf5;
+  --bubble-ink: #061320;
+  --bubble-ink-2: #2a3a52;
+  --bubble-accent: #1f5fa8;
+  --bubble-rule: #b8c4d8;
+  background: #070c1d;
+}
+.stage[data-age='3'] .slab,
+.stage[data-age='3'] .slab-btn {
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+html,
+body {
+  margin: 0;
+  background: #000;
+  overflow: hidden;
+}
+* {
+  box-sizing: border-box;
+}
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+button:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+.px {
+  font-family: var(--px);
+}
+.viewport {
+  position: fixed;
+  inset: 0;
+  background: #000;
+  overflow: hidden;
+  font-family: var(--mono);
+}
+.stage {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 1440px;
+  height: 900px;
+  transform-origin: center;
+  overflow: hidden;
+  background: var(--stage-bg);
+  color: var(--text);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* Chiseled slab panel: speckled stone, bevel, stepped 6px corners. */
+.slab {
+  background-color: var(--stone);
+  background-image:
+    radial-gradient(var(--stone-speck-a) 1px, transparent 1.5px),
+    radial-gradient(var(--stone-speck-b) 1px, transparent 1.5px);
+  background-size:
+    7px 7px,
+    11px 11px;
+  background-position:
+    0 0,
+    3px 5px;
+  box-shadow:
+    inset 4px 4px 0 var(--bevel-light),
+    inset -4px -4px 0 var(--bevel-dark);
+  clip-path: polygon(
+    0 6px,
+    6px 6px,
+    6px 0,
+    calc(100% - 6px) 0,
+    calc(100% - 6px) 6px,
+    100% 6px,
+    100% calc(100% - 6px),
+    calc(100% - 6px) calc(100% - 6px),
+    calc(100% - 6px) 100%,
+    6px 100%,
+    6px calc(100% - 6px),
+    0 calc(100% - 6px)
+  );
+}
+.slab-5 {
+  box-shadow:
+    inset 3px 3px 0 var(--bevel-light),
+    inset -3px -3px 0 var(--bevel-dark);
+  clip-path: polygon(
+    0 5px,
+    5px 5px,
+    5px 0,
+    calc(100% - 5px) 0,
+    calc(100% - 5px) 5px,
+    100% 5px,
+    100% calc(100% - 5px),
+    calc(100% - 5px) calc(100% - 5px),
+    calc(100% - 5px) 100%,
+    5px 100%,
+    5px calc(100% - 5px),
+    0 calc(100% - 5px)
+  );
+}
+.slab-btn {
+  background-color: var(--stone-speck-a);
+  background-image: radial-gradient(var(--btn-stone) 1px, transparent 1.5px);
+  background-size: 7px 7px;
+  box-shadow:
+    inset 3px 3px 0 var(--btn-bevel-light),
+    inset -3px -3px 0 var(--bevel-dark);
+  clip-path: polygon(
+    0 4px,
+    4px 4px,
+    4px 0,
+    calc(100% - 4px) 0,
+    calc(100% - 4px) 4px,
+    100% 4px,
+    100% calc(100% - 4px),
+    calc(100% - 4px) calc(100% - 4px),
+    calc(100% - 4px) 100%,
+    4px 100%,
+    4px calc(100% - 4px),
+    0 calc(100% - 4px)
+  );
+}
+.slab-btn:hover {
+  filter: brightness(1.08);
+}
+.well {
+  background: var(--well);
+  box-shadow: inset 2px 2px 0 var(--bevel-dark);
+}
+.title {
+  font-family: var(--px);
+  font-size: 9px;
+  color: var(--text-2);
+  text-shadow: 0 2px var(--bevel-dark);
+}
+.bar {
+  height: 4px;
+  background: var(--well);
+  box-shadow: inset 1px 1px 0 var(--bevel-dark);
+}
+.bar > i {
+  display: block;
+  height: 100%;
+  transition: width 0.5s;
+}
+.gold-btn {
+  padding: 14px 32px;
+  font-family: var(--px);
+  font-size: 12px;
+  color: var(--on-gold);
+  background: var(--gold);
+  box-shadow: inset 0 -4px 0 #b8862f;
+  clip-path: polygon(
+    0 4px,
+    4px 4px,
+    4px 0,
+    calc(100% - 4px) 0,
+    calc(100% - 4px) 4px,
+    100% 4px,
+    100% calc(100% - 4px),
+    calc(100% - 4px) calc(100% - 4px),
+    calc(100% - 4px) 100%,
+    4px 100%,
+    4px calc(100% - 4px),
+    0 calc(100% - 4px)
+  );
+}
+.gold-btn:hover {
+  background: var(--gold-hover);
+}
+.link {
+  color: var(--gold);
+  font-size: 10px;
+  letter-spacing: 1px;
+}
+.link:hover {
+  color: var(--gold-hover);
+}
+.hover-gold:hover {
+  color: var(--gold);
+}
+.close-x {
+  padding: 4px;
+  color: var(--text-muted);
+}
+.close-x:hover {
+  color: var(--gold);
+}
+.backdrop {
+  position: absolute;
+  inset: 0;
+}
+.pill {
+  position: relative;
+  height: 28px;
+  padding: 0 9px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  overflow: hidden;
+  background: #1d1a17f2;
+  box-shadow: inset -2px -2px 0 #000;
+}
+.seg {
+  flex: 1;
+  padding: 5px 0;
+  font-size: 10px;
+}
+.chip {
+  padding: 2px 6px;
+  font-size: 11px;
+  line-height: 1.2;
+  background: color-mix(in srgb, var(--stone) 92%, transparent);
+}
+/* Text drawn over the world sits on a plate in the age's panel colour (report B8, fix 3). */
+.plate {
+  padding: 2px 6px;
+  background: var(--plate);
+  color: var(--on-world);
+  text-shadow: none;
+}
+.fade-in {
+  animation: fadeIn 0.3s ease both;
+}
+.rise-in {
+  animation: riseIn 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.card-flip {
+  transform-style: preserve-3d;
+  transition: transform 0.4s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+.face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.blink {
+  animation: blink 1s steps(2) infinite;
+}
+.pulse-ring {
+  animation: pulseRing 1.1s ease-in-out infinite;
+}
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes riseIn {
+  0% {
+    translate: 0 24px;
+    opacity: 0;
+  }
+  75% {
+    translate: 0 -3px;
+    opacity: 1;
+  }
+  100% {
+    translate: 0 0;
+    opacity: 1;
+  }
+}
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+@keyframes pulseRing {
+  0%,
+  100% {
+    box-shadow: 0 0 10px #ffcf7766;
+  }
+  50% {
+    box-shadow: 0 0 26px #ffcf77cc;
+  }
+}
+@keyframes dropIn {
+  0% {
+    translate: 0 -30px;
+    opacity: 0;
+    scale: 0.9;
+  }
+  70% {
+    translate: 0 0;
+    opacity: 1;
+    scale: 1.05;
+  }
+  100% {
+    scale: 1;
+  }
+}
+.drop-in {
+  animation: dropIn 0.52s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes cardRise {
+  from {
+    translate: 0 40px;
+    opacity: 0;
+  }
+  to {
+    translate: 0 0;
+    opacity: 1;
+  }
+}
+.card-rise {
+  animation: cardRise 0.38s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes flicker {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.86;
+  }
+}
+.scroll {
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #6d655b #2a2622;
+}
+
+/* World life, as in the prototype's decorate(): pins bob, bug glyphs jitter, spotlight rays turn. */
+@keyframes pinBob {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 -3px;
+  }
+}
+.pin-bob {
+  animation: pinBob 3400ms ease-in-out infinite;
+}
+@keyframes quirkJitter {
+  0% {
+    transform: translate(0, 0);
+    opacity: 1;
+  }
+  25% {
+    transform: translate(1px, -1px);
+    opacity: 0.8;
+  }
+  50% {
+    transform: translate(-1px, 1px);
+    opacity: 1;
+  }
+  75% {
+    transform: translate(1px, 1px);
+    opacity: 0.65;
+  }
+  100% {
+    transform: translate(0, 0);
+    opacity: 1;
+  }
+}
+.quirk-jitter {
+  animation: quirkJitter 700ms steps(1, end) infinite;
+}
+@keyframes spinRays {
+  from {
+    rotate: 0deg;
+  }
+  to {
+    rotate: 360deg;
+  }
+}
+.rays-spin {
+  animation: spinRays 30s linear infinite;
+}
+@keyframes tapBob {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 -5px;
+  }
+}
+.tap-bob {
+  animation: tapBob 900ms ease-in-out infinite;
+}
+@keyframes tutPulse {
+  0%,
+  100% {
+    opacity: 1;
+    scale: 1;
+  }
+  50% {
+    opacity: 0.35;
+    scale: 1.04;
+  }
+}
+.tut-ring {
+  position: absolute;
+  border: 2px solid #ffcf77;
+  box-shadow: 0 0 18px #ffcf7799;
+  pointer-events: none;
+  animation: tutPulse 1100ms ease-in-out infinite;
+}
+
+@keyframes bannerIn {
+  from {
+    opacity: 0;
+    translate: 0 -20px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+.banner-in {
+  animation: bannerIn 0.44s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes pillPop {
+  0% {
+    scale: 0.6;
+    opacity: 0;
+  }
+  70% {
+    scale: 1.08;
+    opacity: 1;
+  }
+  100% {
+    scale: 1;
+    opacity: 1;
+  }
+}
+.pill-pop {
+  animation: pillPop 0.42s cubic-bezier(0.2, 0.8, 0.2, 1.3) both;
+}
+@keyframes chipPop {
+  0% {
+    scale: 0;
+  }
+  60% {
+    scale: 1.3;
+  }
+  100% {
+    scale: 1;
+  }
+}
+.chip-pop {
+  animation: chipPop 0.32s cubic-bezier(0.2, 0.8, 0.2, 1.4) both;
+}
+@keyframes bubbleIn {
+  from {
+    translate: 0 10px;
+    opacity: 0;
+  }
+  to {
+    translate: 0 0;
+    opacity: 1;
+  }
+}
+.bubble-in {
+  animation: bubbleIn 0.22s cubic-bezier(0.2, 0.8, 0.2, 1.2) both;
+}
+
+/* Reduced motion: the player's toggle wins; otherwise the OS preference. Looping and entrance animations stop. */
+.stage[data-motion='off'] *,
+.stage[data-motion='off'] *::before,
+.stage[data-motion='off'] *::after {
+  animation: none !important;
+  transition-duration: 0.01ms !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .stage:not([data-motion='on']) *,
+  .stage:not([data-motion='on']) *::before,
+  .stage:not([data-motion='on']) *::after {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ---- The painted look (Brass & Paper on): smooth type, flat bezels, round pins, mist instead of static. ---- */
+.stage[data-look='paint'] {
+  --px: 'Cinzel', 'Trajan Pro', Georgia, serif;
+  --mono: 'Alegreya Sans', 'Segoe UI', system-ui, sans-serif;
+  --grotesk: 'Alegreya Sans', 'Segoe UI', system-ui, sans-serif;
+  font-family: var(--mono);
+  font-size: 13px;
+}
+.stage[data-look='paint'] .px {
+  letter-spacing: 0.08em;
+  font-weight: 700;
+}
+.stage[data-look='paint'] .slab,
+.stage[data-look='paint'] .slab-5,
+.stage[data-look='paint'] .slab-btn,
+.stage[data-look='paint'] .gold-btn {
+  clip-path: none;
+  border-radius: 4px;
+}
+.stage[data-look='paint'] .slab,
+.stage[data-look='paint'] .slab-5,
+.stage[data-look='paint'] .slab-btn {
+  background-image:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(0, 0, 0, 0.06)),
+    repeating-linear-gradient(180deg, transparent 0 22px, rgba(0, 0, 0, 0.035) 22px 23px);
+  background-size: auto;
+  border: 2px solid var(--bevel-dark);
+  box-shadow:
+    inset 0 0 0 1px var(--bevel-light),
+    0 6px 18px rgba(0, 0, 0, 0.45);
+}
+.stage[data-look='paint'] .well {
+  border-radius: 3px;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.35);
+}
+.stage[data-look='paint'] .title {
+  text-shadow: none;
+  font-size: 11px;
+}
+.stage[data-look='paint'] .gold-btn {
+  background: linear-gradient(180deg, var(--gold-hover), var(--gold));
+  border: 2px solid #5a3a10;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    0 4px 12px rgba(0, 0, 0, 0.4);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+.stage[data-look='paint'] .pill,
+.stage[data-look='paint'] .chip {
+  border-radius: 10px;
+}
+.stage[data-look='paint'] [data-quirk-inner] {
+  border-radius: 50%;
+  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.5);
+}
+.stage[data-look='paint'] canvas[data-layer='fog'] {
+  image-rendering: auto;
+  filter: blur(6px);
+  transform: scale(1.02);
+}
+.stage[data-look='paint'] .plate {
+  border-radius: 9px;
+  padding: 2px 8px;
+}
+.stage[data-look='paint'] .tut-ring {
+  border-radius: 50%;
+}
+
+.stage[data-look='paint'] [data-socket] {
+  border-radius: 50%;
+  border-style: dotted;
+  opacity: 0.6;
+}
+.stage[data-look='paint'] [data-cluster-label] {
+  font-family: var(--px);
+  font-size: 10px !important;
+  letter-spacing: 0.1em !important;
+  padding: 2px 8px;
+  border-radius: 9px;
+  background: var(--plate);
+  text-shadow: none !important;
+}
+.stage[data-look='paint'] [data-region] {
+  font-size: 11px !important;
+  opacity: 0.95;
+}
+.stage[data-look='paint'] [data-edges] {
+  opacity: 0.55;
+}
+
+.stage[data-look='paint'] [data-ctx-set],
+.stage[data-look='paint'] [title^='Empty slot'] {
+  border-radius: 6px;
+}
+
+/* Report item 6: reveal materials and motion, scoped to these two surfaces. */
+.reveal-material {
+  background-color: var(--card-face);
+  background-image: var(--card-texture);
+  background-size: var(--card-texture-size);
+  border: 3px solid var(--card-rim);
+  border-radius: var(--card-radius);
+  color: var(--text);
+  box-shadow:
+    inset 2px 2px 0 var(--bevel-light),
+    inset -3px -3px 0 var(--bevel-dark),
+    0 0 18px var(--reveal-glow, transparent);
+}
+.reveal-material[data-back] {
+  background-color: var(--card-back);
+  outline: 2px solid var(--reveal-tier);
+  outline-offset: 0;
+}
+.reveal-material.relic-rim::after {
+  content: '';
+  position: absolute;
+  inset: -9px;
+  pointer-events: none;
+  background: var(--tier-mythic);
+  /* Eight bevel points plus diamonds at the four cardinal points. */
+  clip-path: polygon(
+    50% 0,
+    53% 3%,
+    94% 3%,
+    97% 6%,
+    97% 47%,
+    100% 50%,
+    97% 53%,
+    97% 94%,
+    94% 97%,
+    53% 97%,
+    50% 100%,
+    47% 97%,
+    6% 97%,
+    3% 94%,
+    3% 53%,
+    0 50%,
+    3% 47%,
+    3% 6%,
+    6% 3%,
+    47% 3%,
+    50% 0,
+    50% 2%,
+    47% 5%,
+    6% 5%,
+    5% 6%,
+    5% 47%,
+    2% 50%,
+    5% 53%,
+    5% 94%,
+    6% 95%,
+    47% 95%,
+    50% 98%,
+    53% 95%,
+    94% 95%,
+    95% 94%,
+    95% 53%,
+    98% 50%,
+    95% 47%,
+    95% 6%,
+    94% 5%,
+    53% 5%,
+    50% 2%
+  );
+}
+.stage[data-age='2'] .reveal-material {
+  border-width: 5px;
+  border-color: var(--bevel-dark);
+  box-shadow:
+    inset 0 0 0 2px var(--card-rim),
+    inset 0 0 18px #020604,
+    0 0 12px var(--reveal-glow, transparent);
+}
+.stage[data-age='3'] .reveal-material {
+  backdrop-filter: blur(12px);
+  border-width: 1px;
+  box-shadow:
+    inset 1px 1px 0 var(--bevel-light),
+    inset -1px -1px 0 var(--bevel-dark),
+    0 0 24px var(--reveal-glow, transparent);
+}
+.reveal-muted {
+  filter: grayscale(1);
+  transition: filter 300ms var(--ease-standard);
+}
+.spotlight-rays {
+  animation:
+    spinRays 30s linear infinite,
+    revealRaysIn var(--reveal-rays-ms) var(--ease-enter) both;
+}
+@keyframes revealRaysIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 0.6;
+  }
+}
+.stage[data-motion='off'] .spotlight-rays {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .stage:not([data-motion='on']) .spotlight-rays {
+    display: none;
+  }
+}
+
+/* Report item 7: the material supports identity; the separate rim carries tier. */
+[data-pin-inner] {
+  position: absolute;
+  inset: 0;
+  display: flex;
+}
+.artifact-medallion {
+  position: relative;
+  isolation: isolate;
+  overflow: visible;
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  background: var(--well);
+  box-shadow: inset 0 0 0 1px var(--bevel-dark);
+}
+.tier-rim {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: var(--rim-size);
+  height: var(--rim-size);
+  overflow: visible;
+  pointer-events: none;
+}
+.artifact-glyph {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--glyph-size);
+  height: var(--glyph-size);
+  /* Opaque, with no texture over the ink: all ages guarantee 4.5:1 here. */
+  background: var(--well);
+}
+.stage[data-look='paint'][data-age='1'] .artifact-medallion {
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    var(--well) 55%,
+    var(--card-face) 56%,
+    var(--card-rim) 78%,
+    var(--bevel-dark)
+  );
+  box-shadow:
+    inset 0 1px 0 var(--bevel-light),
+    0 2px 3px var(--bevel-dark);
+}
+.stage[data-look='paint'][data-age='2'] .artifact-medallion {
+  border-radius: 6px;
+  background: linear-gradient(135deg, var(--bevel-light), var(--well) 18% 82%, var(--card-rim));
+  box-shadow:
+    inset 0 0 0 3px var(--bevel-dark),
+    0 2px 3px var(--bevel-dark);
+}
+.stage[data-look='paint'][data-age='3'] .artifact-medallion {
+  border-radius: 35% 12%;
+  background: linear-gradient(135deg, var(--card-rim), var(--well) 22% 78%, var(--bevel-light));
+  box-shadow:
+    inset 0 1px 0 var(--bevel-light),
+    0 2px 3px var(--bevel-dark);
+}
+
+/* The material-shaped opaque well sits behind the rim, so it cannot hide any tier outline. */
+.stage[data-look='paint'] .artifact-medallion::before {
+  content: '';
+  position: absolute;
+  z-index: 0;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: var(--glyph-well-size);
+  height: var(--glyph-well-size);
+  border-radius: inherit;
+  background: var(--well);
+  pointer-events: none;
+}
+.stage[data-look='paint'] .artifact-glyph {
+  background: none;
+}
