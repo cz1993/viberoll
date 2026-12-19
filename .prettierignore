@@ -1,0 +1,5 @@
+tests/fixtures
+dist
+node_modules
+pnpm-lock.yaml
+docs/balance-report.md

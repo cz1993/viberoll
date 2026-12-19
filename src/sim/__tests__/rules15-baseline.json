@@ -1,0 +1,115 @@
+{
+  "continuous": [
+    {
+      "seed": 20261020,
+      "bot": {
+        "stokeRate": 2,
+        "idleAfterAuto": false
+      },
+      "sha256": "de3dc6934ec7083488c9ee0da055f291eed0adbe15187060a7c10c69b62826c6"
+    },
+    {
+      "seed": 20292696,
+      "bot": {
+        "stokeRate": 2,
+        "idleAfterAuto": false
+      },
+      "sha256": "9f7c3b47f760e1ed0ca31e9bf8bed0958bd3ec3ea9a35aaa51dc7da99fe319b9"
+    },
+    {
+      "seed": 20332291,
+      "bot": {
+        "stokeRate": 2,
+        "idleAfterAuto": false
+      },
+      "sha256": "47d2100acfbce14271b990e9680371bfb1d9e4837236393ed3611d8ef5e495b2"
+    },
+    {
+      "seed": 20261020,
+      "bot": {
+        "stokeRate": 0.5,
+        "idleAfterAuto": true
+      },
+      "sha256": "d6da74b196d904730bc7def7f3899c2c17f866f8df59ce08f89076abaa99236f"
+    },
+    {
+      "seed": 20292696,
+      "bot": {
+        "stokeRate": 0.5,
+        "idleAfterAuto": true
+      },
+      "sha256": "d1252be9684fbacb59dbf378a1ad7fd525bdb326e53f4bebbec4ae27e2460551"
+    },
+    {
+      "seed": 20332291,
+      "bot": {
+        "stokeRate": 0.5,
+        "idleAfterAuto": true
+      },
+      "sha256": "35f56ef91829a8f9e28e6dcbb882ca094188edcf6ec7ce259b6d7abe47d336c8"
+    },
+    {
+      "seed": 20261020,
+      "bot": {
+        "stokeRate": 0
+      },
+      "sha256": "aef5f718d6eef19aff6c3dd012b24e4bb4c23916a917bad6025b89e6bedb5906"
+    },
+    {
+      "seed": 20292696,
+      "bot": {
+        "stokeRate": 0
+      },
+      "sha256": "3d87557da19636502c79680cd875d8f5c2c3c3a4abbd408a676b3e4c59b62b6f"
+    },
+    {
+      "seed": 20332291,
+      "bot": {
+        "stokeRate": 0
+      },
+      "sha256": "035d1d22415e424fa674af67abfb5e067ecd276b486d24b0ec4fcdd88876041e"
+    }
+  ],
+  "schedule": [
+    {
+      "schedule": "commuter",
+      "hours": 12,
+      "seed": 20261020,
+      "bot": {
+        "stokeRate": 0.5,
+        "idleAfterAuto": true
+      },
+      "sha256": "2ded01f9a6fb64c339b1c33edd2a102dcbfad9d2d9816617a34bb306efa1683e"
+    },
+    {
+      "schedule": "commuter",
+      "hours": 12,
+      "seed": 20332291,
+      "bot": {
+        "stokeRate": 0.5,
+        "idleAfterAuto": true
+      },
+      "sha256": "e312bd745aa92b489f406c03762746182a9feea3ebe566e1ba65442e1accba62"
+    },
+    {
+      "schedule": "once-a-day",
+      "hours": 26,
+      "seed": 20261020,
+      "bot": {
+        "stokeRate": 0.5,
+        "idleAfterAuto": true
+      },
+      "sha256": "7446248cd2512d541cbb556d0dc19414c7ea02d4a70fb1878ae75342845a863a"
+    },
+    {
+      "schedule": "once-a-day",
+      "hours": 26,
+      "seed": 20332291,
+      "bot": {
+        "stokeRate": 0.5,
+        "idleAfterAuto": true
+      },
+      "sha256": "3e578e3914e10871ddb79afaeb4600e1935700bd6f509efac5e75e0b4bc0d4ce"
+    }
+  ]
+}
