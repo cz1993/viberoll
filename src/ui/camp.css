@@ -646,6 +646,9 @@ aside[data-hud='log'] button:focus-visible {
 .camp-notice strong {
   font-weight: 700;
 }
+.camp-notice span {
+  white-space: pre-line;
+}
 [data-compact] .camp-notice {
   top: calc(var(--top) + 310px);
   max-width: 430px;

@@ -79,6 +79,7 @@ describe('pull review', () => {
     useGame.setState({ g });
     expect(s.skipRepeats).toBe(false);
     if (automatic) s.toggleSkipRepeats();
+    s.toast('Earlier notice', 'From another action');
     const expected = prompt(g, null, true);
     const result = s.doPrompt()!;
     expect(result.results.some((x) => x.kind === 'refine')).toBe(true);
@@ -91,6 +92,11 @@ describe('pull review', () => {
     expect(after.spotlight).toBeNull();
     expect(after.reveal).toBeNull();
     expect(after.toasts.at(-1)?.title).toContain('No new finds');
+    const summary = after.toasts.at(-1)?.sub;
+    expect(summary).toContain('9 copies');
+    expect(summary).toContain('Charcoal dust reached Lv 5');
+    expect(summary).toContain('A facet can be cut');
+    expect(summary).not.toContain('Earlier notice');
     s.boot(s.storage);
     expect(useGame.getState().skipRepeats).toBe(automatic);
     const old = JSON.parse(s.storage!.getItem(SAVE_KEY)!);

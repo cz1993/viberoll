@@ -1069,13 +1069,18 @@ export const useGame = create<GameStore>((set, get) => {
       return r;
     },
     skipRepeatReveal() {
-      const rv = get().reveal;
+      const { reveal: rv, toasts: earlier } = get();
       if (!rv || !repeatsOnly(rv.results)) return;
       get().finishReveal();
       if (!rv.auto) {
         const passes = rv.passes > 1 ? ' · ' + rv.passes + ' passes' : '';
         const target = rv.target === 'any' ? '' : rv.hit ? ' · target hit' : ' · target missed';
-        get().toast('No new finds' + passes + target, repeatSummary(rv.results), '#a7edda');
+        // Only the latest notice is visible. Keep this pull's facet and omen news in it.
+        const lines = [repeatSummary(rv.results)];
+        for (const t of get().toasts) {
+          if (!earlier.includes(t)) lines.push(t.title + ' · ' + t.sub);
+        }
+        get().toast('No new finds' + passes + target, lines.join('\n'), '#a7edda');
       }
     },
     finishReveal() {

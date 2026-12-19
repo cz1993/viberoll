@@ -79,6 +79,7 @@ async function play(browser: Browser, url: string, options: BrowserContextOption
         await press('.skip-pulls');
         await ready();
         assert((await save()).g.insight > g.insight);
+        assert.match(await page.locator('.camp-notice').innerText(), /Charcoal dust reached Lv 5/);
         if (options.hasTouch) await press('.compact-bar [data-hud=options]');
         await press('.repeat-option');
         await page.reload();
