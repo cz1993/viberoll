@@ -3,6 +3,17 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- Chrome checks the incoming page before a cold stylesheet request can finish. -->
+    <style>
+      @media (prefers-reduced-motion: no-preference) {
+        @view-transition {
+          navigation: auto;
+        }
+        ::view-transition-group(root) {
+          animation-duration: 0.26s;
+        }
+      }
+    </style>
     <title>VibeRoll · Build an island one prompt at a time</title>
     <meta
       name="description"
