@@ -154,29 +154,33 @@ export function LogPanel() {
   const fresh = useAppear('log', hud.log);
   if (!hud.log) return null;
   return (
-    <aside
-      data-hud="log"
-      className={`slab${fresh ? ' rise-in' : ''}`}
-      style={{ position: 'absolute', right: 24, top: 116, width: 272, padding: '16px 18px 10px' }}
-    >
+    <aside data-hud="log" className={`slab${fresh ? ' rise-in' : ''}`} style={{ padding: '18px 18px 12px' }}>
       <div style={{ marginBottom: 6 }}>
-        <span className="title">MARKS ON THE WALL</span>
+        <span className="title">
+          <Icon name="notebook" size={18} /> FIELD LOG
+        </span>
       </div>
       {!log.length && (
         <p style={{ fontSize: 11, lineHeight: 1.7, color: 'var(--text-sec)', padding: '6px 0 8px' }}>
-          Every commit gets a mark. Nothing marked yet.
+          Your next discoveries will appear here.
         </p>
       )}
       {log.map((e) => {
         const v = describe(e);
+        const result = e.type === 'result' ? e.res : null;
+        const id = result && (result.kind === 'discovery' || result.kind === 'refine') ? result.id : null;
+        const Entry = id ? 'button' : 'div';
         return (
-          <div
+          <Entry
             key={e.key}
+            onClick={id ? () => useGame.getState().openDetail({ kind: 'node', id }) : undefined}
             className="fade-in"
             style={{
               display: 'flex',
               gap: 10,
               alignItems: 'center',
+              width: '100%',
+              textAlign: 'left',
               padding: '7px 0',
               borderTop: '2px solid var(--well)',
             }}
@@ -199,7 +203,7 @@ export function LogPanel() {
             <div style={{ flex: 1, minWidth: 0 }}>
               <div
                 style={{
-                  fontSize: 11,
+                  fontSize: 13,
                   color: 'var(--text)',
                   whiteSpace: 'nowrap',
                   overflow: 'hidden',
@@ -210,7 +214,7 @@ export function LogPanel() {
               </div>
               <div
                 style={{
-                  fontSize: 10,
+                  fontSize: 11,
                   color: v.subColor,
                   marginTop: 2,
                   whiteSpace: 'nowrap',
@@ -221,7 +225,7 @@ export function LogPanel() {
                 {v.sub}
               </div>
             </div>
-          </div>
+          </Entry>
         );
       })}
     </aside>

@@ -33,20 +33,18 @@ export function Sampler() {
     att = d.attuning[0];
   const hp = hint ? `${hint.have}/${hint.need}` : '';
   return (
-    <aside
-      data-hud="sampler"
-      className={`slab${fresh ? ' rise-in' : ''}`}
-      style={{ position: 'absolute', left: 24, top: 132, width: 248, padding: '16px 18px' }}
-    >
+    <aside data-hud="sampler" className={`slab${fresh ? ' rise-in' : ''}`} style={{ padding: '18px 20px' }}>
       <div
         style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 12 }}
       >
-        <span className="title">SAMPLER</span>
-        <span style={{ fontSize: 10, color: 'var(--text-sec)' }}>what we pull</span>
+        <span className="title">
+          <Icon name="chart-bar-big" size={18} /> SAMPLER
+        </span>
+        <span style={{ fontSize: 12, color: 'var(--text-sec)' }}>Pull odds</span>
       </div>
       {rows.map((r) => (
         <div key={r.t} style={{ marginBottom: 10, color: r.color }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 12 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 14 }}>
             <i style={{ display: 'block', width: 4, height: 14, background: 'currentColor' }} />
             <span style={{ flex: 1 }}>
               {r.label}
@@ -71,12 +69,12 @@ export function Sampler() {
         </div>
       )}
       {d.debtSlop > 0.005 && (
-        <p style={{ fontSize: 10, lineHeight: 1.6, color: 'var(--bad)', margin: '-2px 0 6px' }}>
+        <p style={{ fontSize: 12, lineHeight: 1.6, color: 'var(--bad)', margin: '-2px 0 6px' }}>
           Debt adds +{(d.debtSlop * 100).toFixed(1)}% slop.
         </p>
       )}
       {att && att.charge > 0 ? (
-        <div style={{ marginTop: 6, fontSize: 10, lineHeight: 1.6, color: tierVar('ssr') }}>
+        <div style={{ marginTop: 6, fontSize: 12, lineHeight: 1.6, color: tierVar('ssr') }}>
           <div style={{ display: 'flex', gap: 8 }}>
             <Icon name="sparkles" size={12} style={{ marginTop: 2 }} />
             <span>Attuning · {Math.round(att.charge * 100)}%. Every sample brings it closer.</span>
@@ -91,7 +89,7 @@ export function Sampler() {
         <div
           style={{
             marginTop: 6,
-            fontSize: 10,
+            fontSize: 12,
             lineHeight: 1.6,
             color: tierVar('ssr'),
             display: 'flex',
@@ -125,13 +123,13 @@ export function Sampler() {
           style={{
             display: 'flex',
             justifyContent: 'space-between',
-            fontSize: 10,
+            fontSize: 12,
             color: 'var(--text-sec)',
             marginBottom: 7,
           }}
         >
           <span>FEEDBACK LOOP</span>
-          <span style={{ color: '#d6c3ee' }}>
+          <span style={{ color: tierVar('mythic') }}>
             {hud.numbers
               ? `${Math.min(g.pity, d.pityMax)}/${d.pityMax}`
               : g.pity >= d.pityMax * 0.8
@@ -148,7 +146,7 @@ export function Sampler() {
           height={8}
           title="Feedback loop"
         />
-        <p style={{ fontSize: 10, lineHeight: 1.6, color: 'var(--text-sec)', marginTop: 7 }}>
+        <p style={{ fontSize: 12, lineHeight: 1.6, color: 'var(--text-sec)', marginTop: 7 }}>
           Every miss sharpens the next prompt.
         </p>
       </div>

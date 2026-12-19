@@ -23,7 +23,6 @@ describe('game store', () => {
     vi.useFakeTimers();
     useGame.getState().boot(memStorage());
     useGame.getState().newGame('fresh', 7);
-    useGame.setState({ phase: 'boot' });
   });
   afterEach(() => {
     vi.useRealTimers();
@@ -34,10 +33,63 @@ describe('game store', () => {
     vi.advanceTimersByTime(1500);
   };
 
+  it('opens on the title and lets the player return from the optional prologue', () => {
+    const storage = memStorage();
+    useGame.getState().boot(storage);
+    expect(useGame.getState().phase).toBe('boot');
+    useGame.getState().replayStory();
+    expect(useGame.getState().phase).toBe('story');
+    useGame.getState().endStory();
+    expect(useGame.getState().phase).toBe('boot');
+    expect(useGame.getState().g.prompts).toBe(0);
+  });
+
+  it('limits a pasted wish and submits a single roll even if Begin is pressed twice', () => {
+    const st = useGame.getState();
+    st.setWish('1234567890'.repeat(4));
+    st.submitBoot();
+    st.setWish('changed during fade');
+    st.submitBoot();
+    vi.advanceTimersByTime(1500);
+    expect(useGame.getState().g.seedPrompt).toBe('1234567890'.repeat(3));
+    expect(useGame.getState().g.prompts).toBe(1);
+  });
+
+  it('returns to the title if closed before the first roll and resumes after the card once saved', () => {
+    const st = useGame.getState();
+    st.submitBoot();
+    vi.advanceTimersByTime(500);
+    st.save();
+    expect(JSON.parse(st.storage!.getItem(SAVE_KEY)!).phase).toBe('boot');
+    vi.advanceTimersByTime(1000);
+    st.boot(st.storage!);
+    const loaded = useGame.getState();
+    expect(loaded.phase).toBe('play');
+    expect(loaded.tutorialStep).toBe(2);
+    expect(loaded.reveal).toBeNull();
+    expect(loaded.g.owned.stone).toBe(1);
+    expect(loaded.hidden.stone).toBeUndefined();
+    loaded.tutHit('prompt');
+    loaded.stoke();
+    loaded.save();
+    loaded.boot(st.storage!);
+    expect(useGame.getState()).toMatchObject({ tutorialStep: 3, tutStokes: 1 });
+  });
+
+  it('keeps the current panel and detail open during an automatic prompt', () => {
+    const st = useGame.getState();
+    st.newGame('sandbox', 7);
+    st.openPanel('codex');
+    st.openDetail({ kind: 'node', id: 'stone' });
+    expect(st.doPrompt(true)).not.toBeNull();
+    vi.advanceTimersByTime(800);
+    expect(useGame.getState()).toMatchObject({ panel: 'codex', detail: { kind: 'node', id: 'stone' } });
+  });
+
   it('boots fresh into the typing screen and the first wish becomes the seed prompt', () => {
     const st = useGame.getState();
     expect(st.phase).toBe('boot');
-    for (const ch of 'make fire') st.typeChar(ch);
+    st.setWish('make fire');
     st.submitBoot();
     expect(useGame.getState().phase).toBe('waking');
     vi.advanceTimersByTime(450);

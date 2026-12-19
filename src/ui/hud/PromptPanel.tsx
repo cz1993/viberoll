@@ -1,7 +1,10 @@
+import { useContext } from 'react';
+import { CompactLayout } from '../layout';
 import { BUDGETS, BUG_FAMILIES, EVENT, QUANT, QUANT_IDS, TIER, type Target } from '../../engine';
 import { selectDerived, selectHud, useGame } from '../../game/store';
 import { useAppear } from './useAppear';
-import { alpha, amt, tierVar } from '../format';
+import { Icon } from '../Icon';
+import { amt, tierVar } from '../format';
 
 /** Buffs and debuffs as the prototype lists them (v11Vals): sets, slop tilt, luck, attuning, eureka, events; cost, debt slop, bug sets. */
 function modLists(d: ReturnType<typeof selectDerived>, g: ReturnType<typeof useGame.getState>['g']) {
@@ -30,111 +33,65 @@ export function PromptPanel() {
   const reveal = useGame((s) => s.reveal);
   const d = useGame(selectDerived);
   const hud = useGame(selectHud);
-  const freshS = useAppear('stop', hud.stop);
-  const { buffs, debuffs } = modLists(d, g),
-    bS = buffs.length,
-    dS = debuffs.length + (d.debtStage >= 2 ? 1 : 0),
-    net = bS - dS;
+  const compact = useContext(CompactLayout);
+  const { buffs, debuffs } = modLists(d, g);
   const target: Target = !d.stopUnlocked || g.target === 'any' ? 'any' : g.target;
   const nM = d.members.length;
   const banked = (g.banked ?? 0) > 0;
-  const can = (banked || g.compute >= d.passCost) && !g.review && !(reveal && !reveal.auto);
+  const can = (banked || g.compute >= d.passCost) && !g.review && !reveal;
   const sub = banked
     ? `banked ×${g.banked} · free`
     : (target !== 'any'
         ? `until ${TIER[target].label}+ · up to ${amt(d.passCost * g.budget, hud)}`
         : `${nM > 1 ? `${nM} models sample` : `${d.members[0].agent.short} samples reality`} · ${amt(d.passCost, hud)}`) +
       (d.costMult >= 1.1 ? ` · debt ×${d.costMult.toFixed(1)}` : '');
-  const targets: Target[] = ['any', 'common', 'rare', 'ssr', 'legendary', 'mythic'];
   return (
-    <section
-      style={{
-        position: 'absolute',
-        left: '50%',
-        bottom: 22,
-        transform: 'translateX(-50%)',
-        width: 340,
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'stretch',
-        gap: 10,
-      }}
-    >
-      <div title="Buffs (green) vs debuffs (red)" style={{ display: 'flex', gap: 2, height: 5 }}>
-        <span style={{ flex: bS, background: 'var(--lime)' }} />
-        <span style={{ flex: bS + dS ? 0 : 1, background: 'var(--well)' }} />
-        <span style={{ flex: dS, background: 'var(--bad)' }} />
-      </div>
-      <button
-        data-tut="prompt"
-        onClick={() => useGame.getState().doPrompt(false)}
-        style={{
-          position: 'relative',
-          height: 100,
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-          justifyContent: 'center',
-          gap: 7,
-          backgroundColor:
-            net < 0
-              ? 'color-mix(in srgb, var(--btn-stone) 88%, var(--bad))'
-              : net > 0
-                ? 'color-mix(in srgb, var(--btn-stone) 88%, var(--lime))'
-                : 'var(--btn-stone)',
-          backgroundImage:
-            'radial-gradient(var(--btn-bevel-light) 1px, transparent 1.5px), radial-gradient(var(--bevel-dark) 1px, transparent 1.5px)',
-          backgroundSize: '7px 7px, 11px 11px',
-          backgroundPosition: '0 0, 3px 5px',
-          boxShadow: `inset 5px 5px 0 ${net < 0 ? 'color-mix(in srgb, var(--btn-bevel-light) 70%, var(--bad))' : net > 0 ? 'color-mix(in srgb, var(--btn-bevel-light) 70%, var(--lime))' : 'var(--btn-bevel-light)'}, inset -5px -7px 0 var(--bevel-dark)`,
-          clipPath:
-            'polygon(0 8px, 8px 8px, 8px 0, calc(100% - 8px) 0, calc(100% - 8px) 8px, 100% 8px, 100% calc(100% - 8px), calc(100% - 8px) calc(100% - 8px), calc(100% - 8px) 100%, 8px 100%, 8px calc(100% - 8px), 0 calc(100% - 8px))',
-          opacity: can ? 1 : 0.6,
-          transition: 'opacity .2s, background-color .5s',
-        }}
-      >
-        <span
-          className="px"
-          style={{
-            fontSize: 22,
-            lineHeight: 1,
-            color: g.review ? 'var(--good)' : 'var(--gold)',
-            textShadow: `0 2px var(--bevel-dark), 0 0 14px ${net < 0 ? alpha('var(--bad)', 0.53) : alpha('var(--ember)', 0.53)}`,
-          }}
-        >
-          {g.review ? 'REVIEWING' : 'PROMPT'}
-        </span>
-        <small style={{ fontSize: 11, color: 'var(--text)' }}>
-          {g.review ? 'paused for code review' : sub}
-        </small>
-        <span
-          style={{
-            display: 'flex',
-            gap: 4,
-            flexWrap: 'nowrap',
-            overflow: 'hidden',
-            justifyContent: 'center',
-            maxWidth: 316,
-          }}
-        >
+    <section className="command">
+      {(buffs.length > 0 || debuffs.length > 0) && (
+        <div className="modifiers">
           {[
-            ...buffs.slice(0, 2).map((t) => ({ text: t, color: 'var(--lime)' })),
-            ...debuffs.slice(0, 2).map((t) => ({ text: t, color: 'var(--bad)' })),
+            ...buffs.slice(0, 2).map((text) => ({ text, color: 'var(--lime)' })),
+            ...debuffs.slice(0, 2).map((text) => ({ text, color: 'var(--bad)' })),
           ].map((x, i) => (
-            <span
-              key={i}
-              className="chip"
-              style={{ color: x.color, boxShadow: `inset 0 0 0 1px ${x.color}` }}
-            >
+            <span className="chip" key={i} style={{ color: x.color }}>
               {x.text}
             </span>
           ))}
+        </div>
+      )}
+      {!g.review && !can && !reveal && <span className="plate refuel">Stoke the fire for tokens</span>}
+      <button
+        className="prompt-button sun-button"
+        data-tut="prompt"
+        aria-keyshortcuts="Space"
+        onClick={() => useGame.getState().doPrompt(false)}
+        style={{ opacity: can ? 1 : 0.6, position: 'relative' }}
+      >
+        <span className="prompt-label">
+          <Icon name={g.review ? 'hourglass' : 'terminal'} size={26} />
+          {g.review ? 'REVIEWING' : 'PROMPT'}
+          {!g.review && <kbd>Space</kbd>}
         </span>
+        <small>{g.review ? 'Paused for code review' : sub}</small>
       </button>
-      {hud.stop && !banked && (
+      {!compact && <PromptOptions />}
+    </section>
+  );
+}
+
+export function PromptOptions() {
+  const g = useGame((s) => s.g);
+  const d = useGame(selectDerived);
+  const hud = useGame(selectHud);
+  const freshS = useAppear('stop', hud.stop);
+  const target: Target = d.stopUnlocked ? g.target : 'any';
+  const targets: Target[] = ['any', 'common', 'rare', 'ssr', 'legendary', 'mythic'];
+  return (
+    <div className="prompt-options">
+      {hud.stop && !g.banked && (
         <div
           data-hud="stop"
-          className={freshS ? 'rise-in' : undefined}
+          className={freshS ? 'rules rise-in' : 'rules'}
           style={{ display: 'flex', flexDirection: 'column', gap: 6 }}
         >
           <div
@@ -157,6 +114,7 @@ export function PromptPanel() {
                   <button
                     key={t}
                     className="seg"
+                    aria-pressed={on}
                     onClick={() => useGame.getState().setTarget(t)}
                     style={{
                       color: on
@@ -193,6 +151,7 @@ export function PromptPanel() {
                 <button
                   key={b}
                   className="seg"
+                  aria-pressed={on}
                   title={`Up to ${amt(d.passCost * b, hud)} per prompt`}
                   onClick={() => useGame.getState().setBudget(b)}
                   style={{
@@ -209,10 +168,14 @@ export function PromptPanel() {
         </div>
       )}
       {(hud.auto || hud.quant) && (
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
+        <div
+          className="automation"
+          style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}
+        >
           {hud.auto && (
             <button
               data-hud="auto"
+              aria-pressed={g.auto}
               onClick={() => useGame.getState().setAuto(!g.auto)}
               style={{
                 display: 'flex',
@@ -254,6 +217,7 @@ export function PromptPanel() {
                 const on = d.quant === q;
                 return (
                   <button
+                    aria-pressed={on}
                     key={q}
                     title={`${QUANT[q].cost}× cost · +${Math.round(QUANT[q].slop * 100)}% slop`}
                     onClick={() => useGame.getState().setQuant(q)}
@@ -273,6 +237,6 @@ export function PromptPanel() {
           )}
         </div>
       )}
-    </section>
+    </div>
   );
 }

@@ -133,7 +133,7 @@ export function HarnessTree() {
             'inset 4px 4px 0 var(--bevel-light),inset -4px -4px 0 var(--bevel-dark),0 24px 90px #0009',
         }}
       >
-        <div style={{ position: 'relative', minWidth: 0, overflow: 'hidden' }}>
+        <div className="harness-board" style={{ position: 'relative', minWidth: 0, overflow: 'hidden' }}>
           <div
             style={{
               position: 'absolute',
@@ -151,7 +151,7 @@ export function HarnessTree() {
             >
               HARNESS
             </span>
-            <span style={{ fontSize: 11, color: 'var(--text-sec)' }}>
+            <span style={{ fontSize: 12, color: 'var(--text-sec)' }}>
               {pts} point{pts === 1 ? '' : 's'} learned · prices +{(pts * 2.5).toFixed(1)}%
               {Number.isFinite(budget) ? (
                 <>
@@ -170,7 +170,8 @@ export function HarnessTree() {
               top: '50%',
               width: 1000,
               height: 820,
-              margin: '-410px 0 0 -500px',
+              margin: '-397px 0 0 -500px',
+              transform: 'scale(.91)',
             }}
           >
             <svg
@@ -192,7 +193,7 @@ export function HarnessTree() {
                     y1={CY + A.y}
                     x2={CX + B.x}
                     y2={CY + B.y}
-                    stroke={oa && ob ? c : half ? alpha('var(--gold)', 0.6) : 'var(--stone-speck-a)'}
+                    stroke={oa && ob ? c : half ? alpha('var(--gold)', 0.6) : 'var(--bevel-light)'}
                     strokeWidth={oa && ob ? 3 : 2}
                     strokeDasharray={oa && ob ? undefined : half ? '6 4' : '3 6'}
                   />
@@ -218,10 +219,10 @@ export function HarnessTree() {
                     pointerEvents: 'none',
                   }}
                 >
-                  <span className="px" style={{ fontSize: 9, color: B.color }}>
+                  <span className="px" style={{ fontSize: 10, color: B.color }}>
                     {B.name.toUpperCase()}
                   </span>
-                  <span style={{ fontSize: 9, color: '#b3a897', whiteSpace: 'nowrap' }}>
+                  <span style={{ fontSize: 10, color: '#b3a897', whiteSpace: 'nowrap' }}>
                     {B.thesis} · {branchPoints(g, k)} pts
                   </span>
                 </div>
@@ -261,14 +262,14 @@ export function HarnessTree() {
                 aff = st.st === 'open' && g.compute >= nodeCost(g, n.id),
                 isKey = n.type === 'keystone',
                 selected = n.id === sel;
-              let bg = '#221f1c',
-                border = '#3a332c',
+              let bg = 'var(--well)',
+                border = 'var(--bevel-light)',
                 bs = 'solid',
-                color = 'var(--stone-speck-a)',
-                op = 0.7,
+                color = 'var(--text-muted)',
+                op = 1,
                 shadow = 'none';
               if (isOwned) {
-                bg = alpha(c, st.st === 'max' ? 0.4 : 0.2);
+                bg = `color-mix(in srgb, ${c} ${st.st === 'max' ? 42 : 24}%,var(--well))`;
                 border = c;
                 color = st.st === 'max' ? 'var(--text)' : c;
                 op = 1;
@@ -298,6 +299,8 @@ export function HarnessTree() {
                 <button
                   key={n.id}
                   data-tnode={n.id}
+                  aria-label={n.name}
+                  aria-pressed={selected}
                   onClick={() => selectTree(n.id)}
                   title={
                     st.st === 'excluded' ? `${n.name} · the other path was chosen` : `${n.name} · ${n.text}`
@@ -333,7 +336,7 @@ export function HarnessTree() {
                         top: '100%',
                         marginTop: 5,
                         transform: `translateX(-50%)${isKey ? ' rotate(-45deg)' : ''}`,
-                        fontSize: 9,
+                        fontSize: 10,
                         lineHeight: 1,
                         color: isOwned ? c : '#b3a897',
                         whiteSpace: 'nowrap',
@@ -360,7 +363,7 @@ export function HarnessTree() {
           }}
         >
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <span style={{ fontSize: 10, letterSpacing: 1.5, color }}>{kicker}</span>
+            <span style={{ fontSize: 11, letterSpacing: 1.5, color }}>{kicker}</span>
             <button className="close-x" onClick={closeAll} aria-label="Close harness">
               <Icon name="close" size={18} />
             </button>
@@ -382,10 +385,10 @@ export function HarnessTree() {
               className="well"
               style={{ padding: '8px 10px', display: 'flex', flexDirection: 'column', gap: 4 }}
             >
-              <span style={{ fontSize: 10, lineHeight: 1.5, color: 'var(--tier-common, #8ce3bf)' }}>
+              <span style={{ fontSize: 11, lineHeight: 1.5, color: 'var(--tier-common, #8ce3bf)' }}>
                 + {KEYSTONE_DRAWBACK[node.id].gain}
               </span>
-              <span style={{ fontSize: 10, lineHeight: 1.5, color: 'var(--bad)' }}>
+              <span style={{ fontSize: 11, lineHeight: 1.5, color: 'var(--bad)' }}>
                 − {KEYSTONE_DRAWBACK[node.id].cost}
               </span>
               {DUOS.filter((x) => x.keys.includes(node.id)).map((x) => {
@@ -394,7 +397,7 @@ export function HarnessTree() {
                 return (
                   <span
                     key={x.id}
-                    style={{ fontSize: 10, lineHeight: 1.5, color: on ? 'var(--gold)' : 'var(--text-muted)' }}
+                    style={{ fontSize: 11, lineHeight: 1.5, color: on ? 'var(--gold)' : 'var(--text-muted)' }}
                   >
                     {on ? '★' : '○'} {x.name} with {TNODE[other].name}: {x.text}
                   </span>
@@ -403,7 +406,7 @@ export function HarnessTree() {
             </div>
           )}
           {ns.rk > 0 && node.id !== 'core' && (
-            <p style={{ fontSize: 11, lineHeight: 1.6, color: 'var(--tier-common, #8ce3bf)' }}>
+            <p style={{ fontSize: 12, lineHeight: 1.6, color: 'var(--tier-common, #8ce3bf)' }}>
               Now: {fxText(node.fx, ns.rk).join(' · ') || 'learned'}
             </p>
           )}
@@ -411,7 +414,7 @@ export function HarnessTree() {
             <span
               key={i}
               style={{
-                fontSize: 10,
+                fontSize: 11,
                 lineHeight: 1.5,
                 color: r.ok ? 'var(--tier-common, #8ce3bf)' : 'var(--bad)',
               }}
@@ -424,7 +427,7 @@ export function HarnessTree() {
               className="well"
               style={{ padding: '8px 10px', display: 'flex', flexDirection: 'column', gap: 4 }}
             >
-              <span style={{ fontSize: 9, letterSpacing: 1, color: 'var(--text-sec)' }}>
+              <span style={{ fontSize: 10, letterSpacing: 1, color: 'var(--text-sec)' }}>
                 IF LEARNED · NEXT 10 PULLS
               </span>
               {preview.map((r) => (
@@ -433,7 +436,7 @@ export function HarnessTree() {
                   style={{
                     display: 'flex',
                     justifyContent: 'space-between',
-                    fontSize: 10,
+                    fontSize: 11,
                     color: 'var(--text-2)',
                   }}
                 >
@@ -475,7 +478,7 @@ export function HarnessTree() {
                 display: 'flex',
                 alignItems: 'center',
                 gap: 8,
-                fontSize: 10,
+                fontSize: 11,
                 color: 'var(--text-2)',
                 marginTop: 4,
               }}
@@ -492,7 +495,7 @@ export function HarnessTree() {
                       title={`${QUANT[q].cost}× cost · +${Math.round(QUANT[q].slop * 100)}% slop`}
                       style={{
                         padding: '5px 9px',
-                        fontSize: 10,
+                        fontSize: 11,
                         color: on ? 'var(--on-gold)' : un ? 'var(--text)' : 'var(--bevel-light)',
                         background: on ? 'var(--gold)' : 'var(--well)',
                         cursor: un ? 'pointer' : 'default',
@@ -507,8 +510,8 @@ export function HarnessTree() {
           )}
           {pts > 0 && (
             <div className="well" style={{ padding: 10, display: 'flex', flexDirection: 'column', gap: 6 }}>
-              <span style={{ fontSize: 10, letterSpacing: 1, color: 'var(--text-sec)' }}>REWIRE</span>
-              <span style={{ fontSize: 10, lineHeight: 1.5, color: 'var(--text-muted)' }}>
+              <span style={{ fontSize: 11, letterSpacing: 1, color: 'var(--text-sec)' }}>REWIRE</span>
+              <span style={{ fontSize: 11, lineHeight: 1.5, color: 'var(--text-muted)' }}>
                 Forget every node and get {amt(Math.round(g.treeSpent * 0.8), hud)} back (80% of what you
                 spent).
               </span>
@@ -516,7 +519,7 @@ export function HarnessTree() {
                 onClick={rewire}
                 style={{
                   padding: '8px 10px',
-                  fontSize: 11,
+                  fontSize: 12,
                   letterSpacing: 0.5,
                   color: armed ? 'var(--on-gold)' : 'var(--bad)',
                   background: armed ? 'var(--bad)' : 'var(--stone)',
@@ -528,13 +531,13 @@ export function HarnessTree() {
             </div>
           )}
           <div className="well" style={{ padding: 10, display: 'flex', flexDirection: 'column', gap: 5 }}>
-            <span style={{ fontSize: 10, letterSpacing: 1, color: 'var(--text-sec)' }}>RECIPES</span>
+            <span style={{ fontSize: 11, letterSpacing: 1, color: 'var(--text-sec)' }}>RECIPES</span>
             {DUOS.map((x) => {
               const on = x.keys.every((k) => owned(k));
               return (
                 <span
                   key={x.id}
-                  style={{ fontSize: 10, lineHeight: 1.5, color: on ? 'var(--gold)' : 'var(--text-muted)' }}
+                  style={{ fontSize: 11, lineHeight: 1.5, color: on ? 'var(--gold)' : 'var(--text-muted)' }}
                 >
                   {on ? '★' : '○'} {x.name} · {x.keys.map((k) => TNODE[k].name).join(' + ')}
                 </span>
@@ -542,7 +545,7 @@ export function HarnessTree() {
             })}
           </div>
           <div className="well" style={{ padding: 10, display: 'flex', flexDirection: 'column', gap: 5 }}>
-            <span style={{ fontSize: 10, letterSpacing: 1, color: 'var(--text-sec)' }}>
+            <span style={{ fontSize: 11, letterSpacing: 1, color: 'var(--text-sec)' }}>
               YOUR BUILD
               {build ? <b style={{ fontWeight: 400, color: 'var(--gold)' }}> · {build.toUpperCase()}</b> : ''}
             </span>
@@ -551,7 +554,7 @@ export function HarnessTree() {
                 display: 'grid',
                 gridTemplateColumns: '1fr 1fr',
                 gap: '3px 10px',
-                fontSize: 10,
+                fontSize: 11,
                 lineHeight: 1.5,
                 color: 'var(--text-2)',
               }}
@@ -578,7 +581,7 @@ export function HarnessTree() {
               )}
             </div>
             {TREE.filter((n) => n.path && n.type === 'notable' && (g.tree[n.id] ?? 0) > 0).length > 0 && (
-              <span style={{ fontSize: 10, color: 'var(--gold)' }}>
+              <span style={{ fontSize: 11, color: 'var(--gold)' }}>
                 Paths:{' '}
                 {TREE.filter((n) => n.path && n.type === 'notable' && (g.tree[n.id] ?? 0) > 0)
                   .map((n) => PATHS[n.path!].name)
@@ -594,7 +597,7 @@ export function HarnessTree() {
               display: 'flex',
               flexDirection: 'column',
               gap: 6,
-              fontSize: 10,
+              fontSize: 11,
               lineHeight: 1.5,
               color: 'var(--text-muted)',
             }}

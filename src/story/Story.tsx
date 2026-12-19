@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { motionOff } from '../ui/anim';
 import { sfx } from '../audio/sfx';
 import { useGame } from '../game/store';
 import { mountIntro3D, type Intro3D } from './intro3d';
@@ -28,6 +29,7 @@ export function Story() {
       if (f.type === 'sfx') sfx(f.name);
       else if (f.type === 'end') useGame.getState().endStory();
       else if (f.type === 'intro3dOff') setTimeout(dispose3D, 1700);
+      else if (motionOff()) continue;
       else if (f.type === 'shake')
         st?.animate(
           [{ translate: '0 0' }, { translate: '-10px 4px' }, { translate: '8px -5px' }, { translate: '0 0' }],
@@ -105,15 +107,16 @@ export function Story() {
   // Clock: 60 ms steps drive the machine; the particle canvas runs on rAF.
   useEffect(() => {
     // The penthouse: mount the 3D scene; step 0 waits for it (up to 6 s) and skips ahead if it cannot load.
+    let disposed = false;
     const mount = setTimeout(() => {
       const host = host3d.current;
-      if (!host) {
+      if (!host || motionOff()) {
         mm.introFailed();
         return;
       }
       mountIntro3D(host, { duration: 11.4 })
         .then((scene) => {
-          if (mm.step !== 0) {
+          if (disposed || mm.step !== 0) {
             scene.dispose();
             return;
           }
@@ -170,9 +173,10 @@ export function Story() {
       }
       raf = requestAnimationFrame(draw);
     };
-    raf = requestAnimationFrame(draw);
+    if (!motionOff()) raf = requestAnimationFrame(draw);
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') end();
+      else if (e.target instanceof HTMLElement && e.target.closest('button')) return;
       else if (e.key === 'Enter' || e.code === 'Space') {
         e.preventDefault();
         if (mm.step === 3) accept();
@@ -181,6 +185,7 @@ export function Story() {
     };
     window.addEventListener('keydown', onKey);
     return () => {
+      disposed = true;
       clearTimeout(mount);
       clearInterval(iv);
       cancelAnimationFrame(raf);

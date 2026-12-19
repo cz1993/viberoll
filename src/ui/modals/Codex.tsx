@@ -27,10 +27,21 @@ export function Codex() {
   const { closeAll, openDetail, chooseAffix } = useGame.getState();
   const [affixOpen, setAffixOpen] = useState<SetId | null>(null);
   const [ageTab, setAgeTab] = useState(g.age);
+  const [filter, setFilter] = useState('All sets');
   const age = Math.min(ageTab, g.age);
   const ageNodes = nodesOfAge(age),
     codexN = ageNodes.filter((n) => g.owned[n.id]).length,
     codexPct = codexN / ageNodes.length;
+  const visibleSets = setsOfAge(age).filter((k) => {
+    const pieces = SETS[k].pieces;
+    if (filter === 'In context') return pieces.some((id) => g.context.includes(id));
+    if (filter === 'Discovered') return pieces.some((id) => g.owned[id]);
+    if (filter === 'Mastered') return d.sets.some((s) => s.id === k && s.mastered);
+    return true;
+  });
+  const showRelics =
+    g.rules >= 14 &&
+    (filter === 'All sets' || (filter === 'Discovered' && RELICS.some((rl) => g.relics?.[rl.id])));
   const milestones = MILESTONES.map((m, i) => {
     const need = Math.ceil(m.pct * ageNodes.length);
     return { i, ...m, need, got: codexN >= need };
@@ -78,7 +89,7 @@ export function Codex() {
           >
             {AGES[age].codexTitle}
           </h2>
-          <span style={{ fontSize: 11, color: 'var(--text-sec)' }}>
+          <span style={{ fontSize: 13, color: 'var(--text-sec)' }}>
             {codexN} / {ageNodes.length} discovered
           </span>
           {g.age > 0 && (
@@ -86,10 +97,14 @@ export function Codex() {
               {AGES.filter((a) => a.id <= g.age).map((a) => (
                 <button
                   key={a.id}
-                  onClick={() => setAgeTab(a.id)}
+                  aria-pressed={age === a.id}
+                  onClick={() => {
+                    setAgeTab(a.id);
+                    setFilter('All sets');
+                  }}
                   style={{
                     padding: '5px 9px',
-                    fontSize: 9,
+                    fontSize: 11,
                     letterSpacing: 1,
                     color: age === a.id ? 'var(--on-gold)' : 'var(--text-sec)',
                     background: age === a.id ? 'var(--gold)' : 'var(--well)',
@@ -134,7 +149,7 @@ export function Codex() {
                   width: 3,
                   height: 18,
                   marginLeft: -2,
-                  background: m.got ? 'var(--gold)' : 'var(--bevel-light)',
+                  background: m.got ? 'var(--gold)' : 'var(--text-muted)',
                 }}
               />
             ))}
@@ -147,12 +162,12 @@ export function Codex() {
                   display: 'flex',
                   flexDirection: 'column',
                   gap: 4,
-                  fontSize: 9,
+                  fontSize: 11,
                   lineHeight: 1.4,
-                  color: m.got ? 'var(--gold)' : 'var(--bevel-light)',
+                  color: m.got ? 'var(--gold)' : 'var(--text-muted)',
                 }}
               >
-                <b className="px" style={{ fontSize: 7, fontWeight: 400 }}>
+                <b className="px" style={{ fontSize: 9, fontWeight: 400 }}>
                   {Math.round(MILESTONES[m.i].pct * 100)}%
                 </b>
                 <span>{m.text}</span>
@@ -167,8 +182,8 @@ export function Codex() {
                 title={META[m.id].text}
                 style={{
                   padding: '6px 10px',
-                  fontSize: 10,
-                  color: m.full ? 'var(--lime)' : m.found ? 'var(--text)' : 'var(--bevel-light)',
+                  fontSize: 12,
+                  color: m.full ? 'var(--lime)' : m.found ? 'var(--text)' : 'var(--text-muted)',
                 }}
               >
                 {META[m.id].name} · {m.done}/{m.total}
@@ -176,7 +191,15 @@ export function Codex() {
             ))}
           </div>
         </div>
+        <nav className="codex-filters" aria-label="Filter sets">
+          {['All sets', 'Discovered', 'In context', 'Mastered'].map((label) => (
+            <button key={label} aria-pressed={filter === label} onClick={() => setFilter(label)}>
+              {label}
+            </button>
+          ))}
+        </nav>
         <div
+          key={age + filter}
           className="scroll"
           style={{
             flex: 1,
@@ -186,7 +209,12 @@ export function Codex() {
             flexDirection: 'column',
           }}
         >
-          {setsOfAge(age).map((k) => {
+          {!visibleSets.length && !showRelics && (
+            <p className="empty-results" role="status">
+              No matching sets in this age yet.
+            </p>
+          )}
+          {visibleSets.map((k) => {
             const S = SETS[k],
               st = d.sets.find((x) => x.id === k)!;
             const found = st.owned > 0;
@@ -196,7 +224,7 @@ export function Codex() {
                 ? 'var(--gold)'
                 : found
                   ? 'var(--text)'
-                  : 'var(--bevel-light)';
+                  : 'var(--text-muted)';
             const region = S.meta ? META[S.meta].name : 'around the fire';
             return (
               <div
@@ -218,12 +246,12 @@ export function Codex() {
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8, color }}>
                     <Icon name={S.icon} size={15} />
-                    <span className="px" style={{ fontSize: 8, lineHeight: 1.6 }}>
+                    <span className="px" style={{ fontSize: 10, lineHeight: 1.6 }}>
                       {found ? S.name : '???'}
                     </span>
-                    {st.mastered && <span style={{ fontSize: 9, color: 'var(--lime)' }}>★ MASTERED</span>}
+                    {st.mastered && <span style={{ fontSize: 11, color: 'var(--lime)' }}>★ MASTERED</span>}
                   </div>
-                  <span style={{ fontSize: 10, lineHeight: 1.5, color: 'var(--text-muted)' }}>
+                  <span style={{ fontSize: 12, lineHeight: 1.5, color: 'var(--text-muted)' }}>
                     {S.pieces.length} pieces · {region}
                     {st.rule === 'owned' ? ' · counts owned pieces' : ''}
                   </span>
@@ -236,6 +264,8 @@ export function Codex() {
                     return (
                       <button
                         key={p}
+                        disabled={!own}
+                        aria-label={own ? n.name : 'Undiscovered'}
                         onClick={() => own && openDetail({ kind: 'node', id: p })}
                         title={own ? n.name : 'Undiscovered'}
                         style={{
@@ -254,7 +284,7 @@ export function Codex() {
                         {own ? (
                           <TierFrame tier={gradeOf(g, p)} art={n.art} size={44} glyphSize={24} />
                         ) : (
-                          <span className="px" style={{ fontSize: 10 }}>
+                          <span className="px" style={{ fontSize: 12 }}>
                             ?
                           </span>
                         )}
@@ -322,7 +352,7 @@ export function Codex() {
                     <span
                       key={n}
                       style={{
-                        fontSize: 10,
+                        fontSize: 12,
                         lineHeight: 1.45,
                         color:
                           st.count >= n
@@ -331,23 +361,23 @@ export function Codex() {
                               : 'var(--gold)'
                             : found
                               ? 'var(--text-sec)'
-                              : 'var(--bevel-light)',
+                              : 'var(--text-muted)',
                       }}
                     >
                       {n} pieces: {S.text[n]}
                     </span>
                   ))}
                   {st.mastered ? (
-                    <span style={{ fontSize: 10, color: 'var(--lime)' }}>
+                    <span style={{ fontSize: 12, color: 'var(--lime)' }}>
                       Mastered: +5% insight, forever.
                     </span>
                   ) : found ? (
-                    <span style={{ fontSize: 10, color: 'var(--bevel-light)' }}>
+                    <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>
                       Find every piece: +5% insight, forever.
                     </span>
                   ) : null}
                   {st.mastered && g.affixes[k] != null && (
-                    <span style={{ fontSize: 10, lineHeight: 1.45, color: 'var(--lime)' }}>
+                    <span style={{ fontSize: 12, lineHeight: 1.45, color: 'var(--lime)' }}>
                       AFFIX · {SET_AFFIXES[k][g.affixes[k]!].name} — {SET_AFFIXES[k][g.affixes[k]!].text}
                     </span>
                   )}
@@ -358,7 +388,7 @@ export function Codex() {
                         alignSelf: 'flex-start',
                         marginTop: 2,
                         padding: '4px 8px',
-                        fontSize: 9,
+                        fontSize: 11,
                         letterSpacing: 1,
                         color: 'var(--on-tier)',
                         background: 'var(--lime)',
@@ -387,8 +417,8 @@ export function Codex() {
                             boxShadow: 'inset 0 0 0 1px #b9f26b, inset 2px 2px 0 var(--bevel-dark)',
                           }}
                         >
-                          <span style={{ fontSize: 10, color: 'var(--lime)' }}>{opt.name}</span>
-                          <span style={{ fontSize: 9, lineHeight: 1.4, color: 'var(--text-sec)' }}>
+                          <span style={{ fontSize: 12, color: 'var(--lime)' }}>{opt.name}</span>
+                          <span style={{ fontSize: 11, lineHeight: 1.4, color: 'var(--text-sec)' }}>
                             {opt.text}
                           </span>
                         </button>
@@ -399,8 +429,9 @@ export function Codex() {
               </div>
             );
           })}
-          {g.rules >= 14 && (
+          {showRelics && (
             <div
+              data-set-row="relics"
               style={{
                 display: 'grid',
                 gridTemplateColumns: '250px auto minmax(0,1fr)',
@@ -413,11 +444,11 @@ export function Codex() {
               <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: tierVar('mythic') }}>
                   <Icon name="sparkles" size={15} />
-                  <span className="px" style={{ fontSize: 8, lineHeight: 1.6 }}>
+                  <span className="px" style={{ fontSize: 10, lineHeight: 1.6 }}>
                     ANACHRONISMS
                   </span>
                 </div>
-                <span style={{ fontSize: 10, lineHeight: 1.5, color: 'var(--text-muted)' }}>
+                <span style={{ fontSize: 12, lineHeight: 1.5, color: 'var(--text-muted)' }}>
                   {Object.keys(g.relics ?? {}).length}/{RELICS.length} found · from no era · always on
                 </span>
               </div>
@@ -446,7 +477,7 @@ export function Codex() {
                         {own ? (
                           <TierFrame tier="mythic" art={rl.art} size={44} glyphSize={24} />
                         ) : (
-                          <span className="px" style={{ fontSize: 10 }}>
+                          <span className="px" style={{ fontSize: 12 }}>
                             ?
                           </span>
                         )}
@@ -457,19 +488,19 @@ export function Codex() {
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
                 {RELICS.filter((rl) => g.relics?.[rl.id]).map((rl) => (
-                  <span key={rl.id} style={{ fontSize: 10, lineHeight: 1.45, color: tierVar('mythic') }}>
+                  <span key={rl.id} style={{ fontSize: 12, lineHeight: 1.45, color: tierVar('mythic') }}>
                     {rl.name} · {rl.text}
                   </span>
                 ))}
                 {!Object.keys(g.relics ?? {}).length && (
-                  <span style={{ fontSize: 10, lineHeight: 1.45, color: 'var(--text-muted)' }}>
+                  <span style={{ fontSize: 12, lineHeight: 1.45, color: 'var(--text-muted)' }}>
                     Things that should not be here, sometimes are.
                   </span>
                 )}
               </div>
             </div>
           )}
-          <p style={{ padding: '18px 10px', fontSize: 11, color: 'var(--text-muted)' }}>
+          <p style={{ padding: '18px 10px', fontSize: 13, color: 'var(--text-muted)' }}>
             More constellations hide in the noise.
           </p>
         </div>

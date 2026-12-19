@@ -1,0 +1,277 @@
+/* Portrait uses a taller window onto the same world. The map, ring and flights
+   still share the same stage coordinates. */
+.stage[data-compact] {
+  --rail: max(920px, min(1230px, calc(1380px + 2 * var(--extra-x))));
+  --stack: 1.94;
+}
+@media (min-aspect-ratio: 3/5) {
+  .stage[data-compact] {
+    --stack: 1.62;
+  }
+}
+[data-compact] .island {
+  background:
+    linear-gradient(#0b1030, transparent 23%, transparent 74%, #0b1029),
+    url('/art/clearing.webp') center/auto max(100%, 1300px) no-repeat;
+}
+[data-compact] .world-name {
+  display: none;
+}
+[data-compact] .chapter {
+  top: var(--top);
+  transform-origin: top center;
+  transform: translateX(-50%) scale(1.85);
+}
+[data-compact] .resources {
+  top: calc(var(--top) + 166px);
+  right: auto;
+  left: 50%;
+  transform: translateX(-50%) scale(1.77);
+  transform-origin: top center;
+}
+[data-compact] .resources button {
+  min-width: 51px;
+  justify-content: center;
+}
+[data-compact] .resources > * {
+  padding-inline: 10px !important;
+}
+[data-compact] .conditions {
+  left: 50%;
+  top: calc(var(--top) + 300px);
+  transform: translateX(-50%) scale(1.65);
+  transform-origin: top center;
+}
+[data-compact] .command,
+[data-compact] .crew-dock {
+  width: 458px;
+  left: 50%;
+  translate: -50%;
+  scale: var(--stack);
+  transform-origin: bottom center;
+}
+[data-compact] .command {
+  bottom: calc(var(--bottom) + 123px);
+}
+[data-compact] .crew-dock {
+  bottom: calc(var(--bottom) + 138px + 96px * var(--stack));
+}
+[data-compact] .crew-dock:has(+ .command .refuel) {
+  bottom: calc(var(--bottom) + 145px + 129px * var(--stack));
+}
+[data-compact] .prompt-label kbd {
+  display: none;
+}
+[data-compact] .modifiers {
+  display: none;
+}
+[data-compact] .speech {
+  font-size: 17px;
+  max-height: 165px;
+}
+[data-compact] .speech button {
+  font-size: 15px !important;
+  min-height: 32px;
+}
+[data-compact] .map-view:not([data-expanded]) .hearth-action span {
+  scale: 1.54;
+  transform-origin: top center;
+}
+[data-compact] [data-pin]::after,
+[data-compact] [data-quirk]::after {
+  content: '';
+  position: absolute;
+  inset: -6px;
+}
+.compact-bar {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: var(--bottom);
+  width: var(--rail);
+  display: flex;
+  gap: 5px;
+}
+.compact-bar button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex: 1;
+  min-height: 104px;
+  font: 700 25px/1 var(--grotesk);
+}
+.compact-bar button svg {
+  color: var(--gold);
+}
+.compact-bar button:active {
+  filter: brightness(1.5);
+}
+.camp-sheet {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 454px;
+  transform: translate(-50%, -50%) scale(1.98);
+  display: grid;
+  justify-items: stretch;
+  gap: 10px;
+}
+.camp-sheet:has(aside) {
+  width: 355px;
+  transform: translate(-50%, -50%) scale(2.45);
+}
+.camp-sheet > .slab-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-self: end;
+  padding: 14px 21px;
+  font-size: 17px;
+}
+.camp-sheet aside[data-hud],
+.camp-sheet .loadout {
+  position: static;
+  width: 100%;
+  max-height: 520px;
+}
+.camp-sheet [data-hud='squad'] {
+  width: 100% !important;
+}
+.camp-sheet .prompt-options {
+  display: grid;
+  background: var(--stone);
+  padding: 10px;
+  gap: 10px;
+}
+.camp-sheet .rules .seg,
+.camp-sheet .automation button {
+  min-height: 48px;
+  font-size: 15px !important;
+}
+.camp-sheet .link {
+  min-height: 38px;
+  font-size: 14px;
+}
+[data-compact] .reveal-tray {
+  transform: translate(-50%, -50%) scale(1.86);
+  max-width: 490px;
+}
+[data-compact] .card-row,
+[data-compact] .rejects {
+  max-width: 100%;
+  flex-wrap: wrap;
+}
+[data-compact] .reveal-tray[data-count='2'] {
+  transform: translate(-50%, -50%) scale(1.72);
+  max-width: 520px;
+}
+[data-compact] .reveal-tray[data-count='3'],
+[data-compact] .reveal-tray[data-size='medium'],
+[data-compact] .reveal-tray[data-size='small'] {
+  transform: translate(-50%, -50%) scale(1.36);
+  max-width: 676px;
+}
+[data-compact] .reveal-tray[data-count='3'] {
+  --card-w: 205px;
+}
+[data-compact] .tray-actions {
+  min-height: 155px;
+}
+[data-compact] .skip-guide {
+  font-size: 17px;
+  padding: 6px;
+}
+[data-compact] [data-panel='spotlight'] .reveal-material,
+[data-compact] [data-panel='reward'] .bonus-card {
+  transform: scale(1.8);
+  transform-origin: top;
+}
+[data-compact] [data-panel='spotlight'] .reveal-material {
+  transform-origin: center;
+}
+[data-compact] .dialog-layer > section {
+  top: 50% !important;
+  left: 50% !important;
+  right: auto !important;
+  bottom: auto !important;
+  transform: translate(-50%, -50%) scale(var(--panel-scale, 1.9)) !important;
+  max-height: calc((850px + var(--extra-y) * 2) / var(--panel-scale, 1.9)) !important;
+  overflow: auto;
+}
+[data-compact] [data-panel='road'] {
+  --panel-scale: 1.65;
+}
+[data-compact] [data-panel='squad'] {
+  --panel-scale: 1.32;
+}
+[data-compact] [data-panel='hallucination'],
+[data-compact] [data-panel='debt'] {
+  --panel-scale: 2.28;
+}
+[data-compact] .dialog-layer:is([data-panel='codex'], [data-panel='harness']) > section {
+  inset: var(--cover) !important;
+  margin: 14px;
+  transform: none !important;
+  max-height: none !important;
+}
+[data-compact] [data-panel='harness'] > section {
+  grid-template-columns: 1fr !important;
+  grid-template-rows: 827px minmax(0, 1fr);
+}
+[data-compact] [data-panel='harness'] aside {
+  zoom: 1.8;
+}
+[data-compact] .dialog-layer[data-panel='codex'] > section {
+  inset: auto !important;
+  left: 50% !important;
+  top: 50% !important;
+  transform: translate(-50%, -50%) scale(1.65) !important;
+  width: calc((1400px + 2 * var(--extra-x)) / 1.65);
+  height: calc((860px + 2 * var(--extra-y)) / 1.65);
+  margin: 0;
+}
+[data-compact] [data-panel='codex'] header {
+  flex-wrap: wrap;
+  gap: 10px !important;
+}
+[data-compact] [data-panel='codex'] header > div:first-of-type:not(:last-of-type) {
+  order: 1;
+}
+[data-compact] [data-panel='codex'] header .close-x {
+  margin-left: auto;
+}
+[data-compact] [data-panel='codex'] .codex-filters {
+  padding: 7px;
+  gap: 3px;
+}
+[data-compact] [data-panel='codex'] .codex-filters button {
+  flex: 1;
+  min-height: 46px;
+  font-size: 16px;
+  padding: 5px;
+}
+[data-compact] [data-panel='codex'] .scroll {
+  padding-inline: 10px !important;
+}
+[data-compact] .camp-sheet .loadout {
+  display: flex;
+}
+[data-compact] .camp-sheet .loadout section {
+  width: 100%;
+}
+[data-compact] .drop-in {
+  transform: translate(-50%, -50%) scale(1.82) !important;
+  top: 50% !important;
+}
+[data-compact] [data-set-row] {
+  grid-template-columns: 1fr auto !important;
+}
+[data-compact] [data-set-row] > div:last-child {
+  grid-column: 1/-1;
+}
+[data-compact] .dialog-layer .close-x {
+  min-width: 46px;
+  min-height: 46px;
+}

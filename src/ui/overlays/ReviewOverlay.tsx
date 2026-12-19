@@ -10,7 +10,7 @@ export function ReviewOverlay() {
     left = Math.max(0, rv.dur - elapsed);
   return (
     <>
-      <div style={{ position: 'absolute', inset: 0, background: '#0a080770' }} />
+      <div style={{ position: 'absolute', inset: 'var(--cover)', background: '#0a080770' }} />
       <div
         className="slab fade-in"
         style={{

@@ -393,8 +393,8 @@ export function drawSite(b: Brush, site0: Site, now: number, accent: string, sca
 function drawSiteScaled(b: Brush, site: Site, now: number, accent: string): void {
   const p = b.pal,
     lit = site.active || site.mastered;
-  // Cleared ground.
-  b.ellipse(site.x, site.y + 10, site.r * 0.95, site.r * 0.55, p.groundLight, b.look === 'paint' ? 0.55 : 1);
+  // A shallow contact shadow preserves the texture of the meadow beneath the site.
+  b.ellipse(site.x, site.y + 10, site.r * 0.9, site.r * 0.4, '#111532', 0.26);
   const pts = spots(site),
     n = Math.min(site.found, pts.length);
   const kit: KitId = site.kit;

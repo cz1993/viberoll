@@ -1,5 +1,7 @@
-import type { ReactElement } from 'react';
+import type { CSSProperties, ReactElement } from 'react';
+import { Fox, Traveller } from '../art/Companions';
 import {
+  AGES,
   META,
   NODES,
   NODE,
@@ -46,7 +48,7 @@ export function World() {
     if (!vn || !st0) continue;
     const mastered = st0.mastered && vn === st0.size,
       pcs = Sd.pieces,
-      col = mastered ? LIME : st0.stage ? '#ffcf77' : '#c9bfae',
+      col = mastered ? 'var(--lime)' : st0.stage ? 'var(--gold)' : 'var(--text-sec)',
       tip = Sd.stages.map((x) => `(${x}) ${Sd.text[x]}`).join('  '),
       current = Sd.age === g.age;
     if (!Sd.ultimate) {
@@ -64,7 +66,7 @@ export function World() {
             y1={pa[1]}
             x2={pb[0]}
             y2={pb[1]}
-            stroke={lit ? (mastered ? LIME : '#ffcf77') : '#4a443d'}
+            stroke={lit ? (mastered ? LIME : '#ffcf77') : '#a5b3ea'}
             strokeWidth={lit ? 2 : 1.5}
             strokeDasharray={lit ? undefined : '3 5'}
             opacity={current ? 1 : 0.55}
@@ -84,7 +86,7 @@ export function World() {
             style={{
               position: 'absolute',
               left: c[0],
-              top: c[1] + below + 18,
+              top: c[1] + below + 21,
               transform: 'translateX(-50%)',
               display: 'flex',
               alignItems: 'center',
@@ -157,7 +159,8 @@ export function World() {
                 top: pp[1] - 10,
                 width: 20,
                 height: 20,
-                border: '2px dashed #6d655b',
+                border: '2px dashed #b6c2edaa',
+                background: '#0d14329c',
               }}
             />,
           );
@@ -185,7 +188,7 @@ export function World() {
           opacity={0.7}
         />,
       );
-  const showStoke = (g.stokes || 0) < 25 || d.autoStoke > 0 || g.heat >= 6;
+  const day = g.chapterReached / Math.max(1, AGES[g.age].chapters.length - 1);
   return (
     <div
       style={{
@@ -197,19 +200,16 @@ export function World() {
         transition: 'filter 1.2s',
       }}
     >
-      <div
-        style={{
-          position: 'absolute',
-          left: 0,
-          top: 0,
-          width: 1440,
-          height: 900,
-          background: 'radial-gradient(ellipse 320px 150px at 720px 398px, #ff9a4a26, #ff9a4a00 72%)',
-        }}
-      />
+      <div className="island" style={{ '--day': day } as CSSProperties} />
       <WorldCanvas layer="ground" />
       <WorldCanvas layer="fog" />
       <WorldCanvas layer="land" />
+      {g.age === 0 && (
+        <div className="campers" aria-hidden="true">
+          <Traveller />
+          {g.squad.includes('ember') && <Fox />}
+        </div>
+      )}
       <svg
         data-edges="1"
         width={1440}
@@ -237,7 +237,7 @@ export function World() {
                 top: R.y,
                 transform: R.align === 'right' ? 'translateX(-100%)' : 'none',
                 fontSize: 8,
-                color: m.full ? 'var(--lime)' : undefined,
+                color: m.full ? 'var(--lime)' : 'var(--on-world)',
                 letterSpacing: 1,
                 whiteSpace: 'nowrap',
               }}
@@ -253,13 +253,14 @@ export function World() {
           col = tierVar(gr),
           old = isOld(n.id),
           big = TV[gr] >= 3 || !!SETS[n.set]?.ultimate || n.art.startsWith('el:'),
-          size = big ? 40 : 28,
+          size = big ? 40 : 32,
           iconSize = big ? 24 : 12,
           lv = g.owned[n.id],
           bob = 2600 + (hashPh(n.id) / 5000) * 1600;
         return (
           <button
             key={n.id}
+            aria-label={`${n.name} · Lv ${lv} · ${TIER[gr].label}`}
             data-pin={n.id}
             onClick={() => useGame.getState().openDetail({ kind: 'node', id: n.id })}
             title={`${n.name} · Lv ${lv} · ${TIER[gr].label}`}
@@ -314,6 +315,7 @@ export function World() {
         g.relics?.[rl.id] ? (
           <button
             key={rl.id}
+            aria-label={rl.name}
             data-relic={rl.id}
             onClick={() => useGame.getState().openDetail({ kind: 'relic', id: rl.id })}
             title={`${rl.name} · not from here`}
@@ -336,6 +338,7 @@ export function World() {
       {vis.map((q, i) => (
         <button
           key={q.id}
+          aria-label={`Hallucination · ${q.name}`}
           data-quirk={q.id}
           onClick={() => useGame.getState().openDetail({ kind: 'quirk', id: q.id })}
           title={`Hallucination: ${q.name}`}
@@ -369,27 +372,18 @@ export function World() {
       ))}
       <button
         data-tut="fire"
-        onClick={() => useGame.getState().stoke()}
+        onClick={(e) => {
+          if (e.detail) e.currentTarget.blur();
+          useGame.getState().stoke();
+        }}
         title="Stoke the fire"
         aria-label="Stoke the fire"
-        style={{ position: 'absolute', left: 684, top: 348, width: 72, height: 76 }}
+        className="hearth-action"
       >
-        {showStoke && (
-          <span
-            className="px plate"
-            style={{
-              position: 'absolute',
-              left: '50%',
-              top: -14,
-              transform: 'translateX(-50%)',
-              fontSize: 7,
-              color: 'var(--gold)',
-              whiteSpace: 'nowrap',
-            }}
-          >
-            {d.autoStoke > 0 ? 'SELF-STOKING' : g.heat >= 6 ? 'ROARING' : 'STOKE'}
-          </span>
-        )}
+        <span>
+          <Icon name="fire" size={17} />
+          {d.autoStoke > 0 ? 'Self-stoking' : g.heat >= 6 ? 'Roaring' : 'Stoke fire'}
+        </span>
       </button>
     </div>
   );

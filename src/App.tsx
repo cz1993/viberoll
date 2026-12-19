@@ -6,6 +6,10 @@ import { Hud } from './ui/Hud';
 import { Stage } from './ui/Stage';
 import { Story } from './story/Story';
 import './ui/hud.css';
+import './ui/title.css';
+import './ui/camp.css';
+import './ui/reveal.css';
+import './ui/compact.css';
 
 export function App() {
   const phase = useGame((s) => s.phase);
@@ -16,19 +20,15 @@ export function App() {
     if (import.meta.env.DEV) (window as unknown as { __viberoll?: typeof useGame }).__viberoll = useGame;
   }, []);
   useTicker();
+  const motion = reduceMotion == null ? undefined : reduceMotion ? 'off' : 'on';
   return (
-    <Stage
-      age={phase === 'story' || phase === 'boot' ? 0 : age}
-      motion={reduceMotion == null ? undefined : reduceMotion ? 'off' : 'on'}
-    >
-      {phase === 'story' ? (
-        <Story />
-      ) : (
-        <>
-          <Hud />
-          {(phase === 'boot' || phase === 'waking') && <Boot />}
-        </>
+    <>
+      {phase !== 'boot' && (
+        <Stage story={phase === 'story'} age={phase === 'story' ? 0 : age} motion={motion}>
+          {phase === 'story' ? <Story /> : <Hud />}
+        </Stage>
       )}
-    </Stage>
+      {(phase === 'boot' || phase === 'waking') && <Boot motion={motion} />}
+    </>
   );
 }

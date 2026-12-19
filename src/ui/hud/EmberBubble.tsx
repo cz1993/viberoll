@@ -1,19 +1,27 @@
 import { useEffect, useRef, useState } from 'react';
 
-/** Types a line out two characters per frame; remounted per line via its key. */
-function Typed({ text }: { text: string }) {
-  const [n, setN] = useState(0);
-  useEffect(() => {
-    const id = setInterval(() => setN((x) => (x >= text.length ? x : x + 2)), 24);
-    return () => clearInterval(id);
-  }, [text]);
-  return <span style={{ fontSize: 12, lineHeight: 1.6, minHeight: 19 }}>{text.slice(0, n)}</span>;
-}
 import { TUTORIAL, TUT_STOKES_NEEDED, type BeatId } from '../../game/copy';
 import { LESSON_HOLD_MS } from '../../game/lessons';
 import { selectBeat, selectHud, useGame } from '../../game/store';
 import { Icon } from '../Icon';
-import { tierVar } from '../format';
+import { Fox } from '../art/Companions';
+import { motionOff } from '../anim';
+
+/** Types a line out two characters per frame; remounted per line via its key. */
+function Typed({ text }: { text: string }) {
+  const [n, setN] = useState(() => (motionOff() ? text.length : 0));
+  useEffect(() => {
+    if (motionOff()) return;
+    let index = 0;
+    const id = setInterval(() => {
+      index += 2;
+      setN(index);
+      if (index >= text.length) clearInterval(id);
+    }, 24);
+    return () => clearInterval(id);
+  }, [text]);
+  return <span style={{ fontSize: 15, lineHeight: 1.4, minHeight: 21 }}>{text.slice(0, n)}</span>;
+}
 
 /** Ember's speech bubble above the squad: one line at a time, typed out, plus the tutorial step. */
 export function EmberBubble() {
@@ -42,9 +50,10 @@ export function EmberBubble() {
   if (!cur && !tutVisible && !beat) return null;
   return (
     <div
-      className="bubble-in"
+      className="bubble-in speech"
+      role="status"
       style={{
-        width: 440,
+        width: '100%',
         padding: '12px 14px',
         display: 'flex',
         gap: 12,
@@ -55,22 +64,11 @@ export function EmberBubble() {
           'polygon(4px 0, calc(100% - 4px) 0, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 0 calc(100% - 4px), 0 4px)',
       }}
     >
-      <span
-        style={{
-          width: 34,
-          height: 34,
-          flexShrink: 0,
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          background: cur?.who === '???' ? tierVar('mythic') : 'var(--ember)',
-          color: 'var(--on-tier)',
-        }}
-      >
-        <Icon name={cur?.who === '???' ? 'diamond-gem' : 'fire'} size={20} />
-      </span>
+      <div className="guide-avatar">
+        {cur?.who === '???' ? <Icon name="diamond-gem" size={36} /> : <Fox />}
+      </div>
       <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 6 }}>
-        <b className="px" style={{ fontSize: 8, color: 'var(--bubble-accent)' }}>
+        <b className="px" style={{ fontSize: 10, color: 'var(--bubble-accent)' }}>
           {cur?.who ?? 'Ember Nano'}
         </b>
         {cur && <Typed key={cur.key} text={cur.text} />}
@@ -82,8 +80,8 @@ export function EmberBubble() {
               gap: 10,
               paddingTop: cur ? 8 : 0,
               borderTop: cur ? '1px solid var(--bubble-rule)' : undefined,
-              fontSize: 10,
-              lineHeight: 1.5,
+              fontSize: 14,
+              lineHeight: 1.35,
               color: 'var(--bubble-ink-2)',
             }}
           >
@@ -97,8 +95,8 @@ export function EmberBubble() {
             <button
               onClick={() => useGame.getState().skipTutorial()}
               style={{
-                fontSize: 10,
-                letterSpacing: 1,
+                fontSize: 12,
+                letterSpacing: 0.5,
                 color: 'var(--bubble-ink-2)',
                 textDecoration: 'underline',
               }}
@@ -107,7 +105,7 @@ export function EmberBubble() {
             </button>
           </div>
         )}
-        {beat && !tutVisible && (
+        {beat && !cur && !tutVisible && (
           <div
             data-beat={beat.id}
             style={{
@@ -116,8 +114,8 @@ export function EmberBubble() {
               gap: 10,
               paddingTop: cur ? 8 : 0,
               borderTop: cur ? '1px solid var(--bubble-rule)' : undefined,
-              fontSize: 10,
-              lineHeight: 1.5,
+              fontSize: 14,
+              lineHeight: 1.35,
               color: 'var(--bubble-ink-2)',
             }}
           >
@@ -126,8 +124,8 @@ export function EmberBubble() {
             <button
               onClick={() => useGame.getState().beatDone(beat.id)}
               style={{
-                fontSize: 10,
-                letterSpacing: 1,
+                fontSize: 12,
+                letterSpacing: 0.5,
                 color: 'var(--bubble-ink-2)',
                 textDecoration: 'underline',
               }}

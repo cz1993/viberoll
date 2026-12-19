@@ -330,6 +330,7 @@ export class WorldFx {
   }
   /** Sparks fly from each model's mote out into the noise; extra passes arc between the squad tiles (prototype castFx). */
   castFx(results: readonly SampleResult[], passes: number): void {
+    if (motionOff()) return;
     const now = performance.now(),
       n = Math.min(18, results.length);
     for (let i = 0; i < n; i++) {
@@ -383,6 +384,8 @@ export class WorldFx {
   // ---- the frame loop ----------------------------------------------------------------------------------
   private loop = (now: number): void => {
     this.raf = requestAnimationFrame(this.loop);
+    const still = motionOff();
+    if (still && now - this.lastFrame < 150) return;
     const dt = Math.min(0.05, (now - (this.lastFrame || now)) / 1000);
     this.lastFrame = now;
     const fx = this.ctx('fx'),
@@ -397,8 +400,14 @@ export class WorldFx {
       setLook(lookOf(g.age));
       this.syncHoles(g, s.hidden, now);
       if (fx) {
-        if (g.age > 0) drawFirePainted(fx, now, this.stokeAt, PALETTES[Math.min(PALETTES.length - 1, g.age)]);
-        if (s.phase === 'play') {
+        if (g.age > 0)
+          drawFirePainted(
+            fx,
+            still ? 0 : now,
+            still ? -1e6 : this.stokeAt,
+            PALETTES[Math.min(PALETTES.length - 1, g.age)],
+          );
+        if (!still && s.phase === 'play') {
           if (this.afxG !== g || this.afxH !== s.hidden) {
             this.afxG = g;
             this.afxH = s.hidden;
@@ -410,10 +419,13 @@ export class WorldFx {
       this.syncLoops(g.age, now);
       this.pfx.update(dt);
       this.pfx.draw(fx, top);
-      this.stepMotes(g, d, s.hidden, now, dt);
-      if (fx) drawMotes(fx, this.motes);
+      if (!still) {
+        this.stepMotes(g, d, s.hidden, now, dt);
+        if (fx) drawMotes(fx, this.motes);
+      }
     }
-    this.parts.draw(fx, top, now);
+    if (still) this.parts.list.length = 0;
+    else this.parts.draw(fx, top, now);
     if (playing) {
       this.drawGroundFrame(s.g, derivedOf(s.g), s.hidden, now);
       this.drawFogFrame(s.g, derivedOf(s.g), s.hidden, now);
@@ -520,19 +532,20 @@ export class WorldFx {
         ? getComputedStyle(this.cv.ground).getPropertyValue('--gold').trim()
         : '') || '#ffcf77';
     this.lastScene = buildScene(g, d, hidden);
-    drawGround(ctx, this.scratch, this.lastScene, now, accent);
+    drawGround(ctx, this.scratch, this.lastScene, motionOff() ? 0 : now, accent);
   }
   private drawFogFrame(g: State, d: Derived, hidden: Record<string, unknown>, now: number): void {
     const ctx = this.ctx('fog');
     if (!ctx) return;
     if (!this.tiles) this.tiles = makeNoiseTiles();
-    const boiling = now < this.boilUntil,
-      ra = this.revealAnim,
+    const still = motionOff();
+    const boiling = !still && now < this.boilUntil,
+      ra = still ? null : this.revealAnim,
       revealing = !!ra && now - ra.t0 < REVEAL_ANIM_MS,
       growing = revealing || Object.values(this.holes).some((h) => now - h.t0 < HOLE_GROW_MS);
     if (!boiling && !growing && now - this.fogLast < FOG_REFRESH_MS) return;
     this.fogLast = now;
-    this.fogFrame = (this.fogFrame + 1) % 4;
+    this.fogFrame = still ? 0 : (this.fogFrame + 1) % 4;
     const fresh = !Object.keys(g.owned).length;
     const clusters = d.sets
       .filter((st) => !SETS[st.id].ultimate && SETS[st.id].pieces.some((p) => g.owned[p] && !hidden[p]))
@@ -541,7 +554,7 @@ export class WorldFx {
       .filter(([id]) => !hidden[id])
       .map(([, h]) => h);
     drawFog(ctx, this.tiles, this.fogFrame, {
-      now,
+      now: still ? now + HOLE_GROW_MS : now,
       fresh,
       chapter: g.chapterReached,
       fogLevel: AGES[g.age]?.chapters[g.chapterReached]?.fog ?? 0.87,
@@ -562,10 +575,11 @@ export class WorldFx {
       const S = SETS[st.id];
       if (!st.mastered || S.pieces.some((p) => hidden[p])) continue;
       if (this.landAt[st.id] == null) this.landAt[st.id] = now - 1e6;
-      const e = landmarkEase(this.landAt[st.id], now);
+      const still = motionOff();
+      const e = still ? 1 : landmarkEase(this.landAt[st.id], now);
       if (e <= 0) continue;
       const at = S.ultimate ? ([720, 404] as Pt) : clusterOf(st.id, g.age);
-      drawLandmark(ctx, st.id, at[0], at[1] + (S.ultimate ? 0 : 4), now, e);
+      drawLandmark(ctx, st.id, at[0], at[1] + (S.ultimate ? 0 : 4), still ? 0 : now, e);
     }
   }
 }

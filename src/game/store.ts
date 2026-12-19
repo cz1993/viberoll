@@ -81,7 +81,7 @@ import { tierRamp } from '../world/pixelfx';
 import { worldFx } from '../world/worldFx';
 import { clusterOf, posOf } from '../world/pos';
 import { celebrateSet } from '../world/celebrate';
-import { animateAll, animateSel, shakeStage, stageEl } from '../ui/anim';
+import { animateAll, animateSel, motionOff, shakeStage, stageEl } from '../ui/anim';
 import { fmtC } from '../ui/format';
 import { applyOffline, type OfflineReport } from './offline';
 import { browserStorage, clearSave, loadSave, writeSave, type SaveStorage } from './save';
@@ -190,8 +190,7 @@ export interface GameStore {
   // story and boot screen
   endStory(): void;
   replayStory(): void;
-  typeChar(ch: string): void;
-  backspace(): void;
+  setWish(text: string): void;
   submitBoot(): void;
   // play
   tickBy(dtSeconds: number): void;
@@ -310,7 +309,7 @@ export const useGame = create<GameStore>((set, get) => {
     if (h5)
       setTimeout(() => {
         const [a, b] = h5!.map((id) => stageEl()?.querySelector(`[data-tile="${id}"]`) ?? null);
-        if (!a || !b) return;
+        if (!a || !b || motionOff()) return;
         const pa = worldFx.stagePoint(a),
           pb = worldFx.stagePoint(b),
           dir = pb[0] > pa[0] ? 1 : -1;
@@ -778,7 +777,7 @@ export const useGame = create<GameStore>((set, get) => {
       worldFx.reset();
       const file = loadSave(storage);
       if (!file) {
-        set({ storage, g: createState('fresh', randomSeed()), phase: 'story' });
+        set({ storage, g: createState('fresh', randomSeed()), phase: 'boot' });
         return;
       }
       const away = (Date.now() - file.savedAt) / 1000;
@@ -794,7 +793,15 @@ export const useGame = create<GameStore>((set, get) => {
         sound: file.sound,
         reduceMotion: file.reduceMotion ?? null,
         tutorialDone: file.tutorialDone,
-        tutorialStep: file.tutorialDone ? TUTORIAL.length : 0,
+        // A saved prompt has already landed. Its transient tray is never replayed.
+        tutorialStep: file.tutorialDone
+          ? TUTORIAL.length
+          : state.prompts > 0
+            ? Math.max(2, Math.min(TUTORIAL.length - 1, file.tutorialStep ?? 0))
+            : 0,
+        tutStokes: file.tutStokes ?? 0,
+        reveal: null,
+        hidden: {},
         beatsDone: file.beatsDone ?? [],
         beatShown: null,
         lessonAt: [],
@@ -825,7 +832,7 @@ export const useGame = create<GameStore>((set, get) => {
         d = derive(g);
       set({
         g,
-        phase: preset === 'fresh' ? 'story' : 'play',
+        phase: preset === 'fresh' ? 'boot' : 'play',
         typed: '',
         bootFade: false,
         hidden: {},
@@ -869,12 +876,14 @@ export const useGame = create<GameStore>((set, get) => {
         v: 1,
         savedAt: Date.now(),
         g: s.g,
-        phase: s.phase === 'waking' ? 'play' : s.phase,
+        phase: s.phase === 'waking' ? 'boot' : s.phase,
         hudSeen: s.hudSeen,
         hudReleased: true,
         sound: s.sound,
         reduceMotion: s.reduceMotion,
         tutorialDone: s.tutorialDone,
+        tutorialStep: s.tutorialStep,
+        tutStokes: s.tutStokes,
         beatsDone: s.beatsDone,
       });
       set({ saveAcc: 0 });
@@ -890,13 +899,10 @@ export const useGame = create<GameStore>((set, get) => {
     replayStory() {
       set({ phase: 'story' });
     },
-    typeChar(ch) {
-      if (get().typed.length >= 30) return;
-      set((s) => ({ typed: s.typed + ch }));
+    setWish(text) {
+      if (get().phase !== 'boot') return;
+      set({ typed: text.slice(0, 30) });
       sfx('type');
-    },
-    backspace() {
-      set((s) => ({ typed: s.typed.slice(0, -1) }));
     },
     submitBoot() {
       if (get().phase !== 'boot') return;
@@ -923,7 +929,9 @@ export const useGame = create<GameStore>((set, get) => {
         prevStage = derive(s.g).debtStage;
       const t = eTick(s.g, dt);
       const now = s.now + dt * 1000;
-      set({ g: t.state, now });
+      const inspected = s.detail;
+      const repaired = inspected?.kind === 'quirk' && !t.state.quirks.some((q) => q.id === inspected.id);
+      set({ g: t.state, now, detail: repaired ? null : inspected });
       if (t.reviewDone) {
         const rd = t.reviewDone;
         rd.at.forEach((a, i) => setTimeout(() => worldFx.ring(a[0], a[1], '#8ce3bf', 8, 50, 560), i * 60));
@@ -1014,8 +1022,8 @@ export const useGame = create<GameStore>((set, get) => {
         g: r.state,
         hidden,
         act,
-        panel: null,
-        detail: null,
+        panel: auto ? s.panel : null,
+        detail: auto ? s.detail : null,
         reveal: {
           key: key('r'),
           results: r.results,
@@ -1208,7 +1216,7 @@ export const useGame = create<GameStore>((set, get) => {
       sfx(n.type === 'keystone' ? 'fanfare' : n.type === 'notable' ? 'levelup' : 'buy', 'ssr');
       setTimeout(() => {
         const el = stageEl()?.querySelector(`[data-tnode="${id}"]`);
-        if (!el) return;
+        if (!el || motionOff()) return;
         el.animate(
           [
             { scale: '1.5', filter: 'brightness(2)' },

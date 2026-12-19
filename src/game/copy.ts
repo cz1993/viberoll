@@ -45,11 +45,11 @@ export interface TutorialStep {
 }
 export const TUTORIAL: readonly TutorialStep[] = [
   { id: 'reveal', text: 'Tap the glowing card to see what we pulled.', target: 'card' },
-  { id: 'collect', text: 'Press COLLECT. Verified pulls commit to the world.', target: 'collect' },
-  { id: 'prompt', text: 'Press PROMPT (or Space) to sample again.', target: 'prompt' },
+  { id: 'collect', text: 'Collect your discovery to place it on the map.', target: 'collect' },
+  { id: 'prompt', text: 'Press PROMPT or Space to roll again.', target: 'prompt' },
   {
     id: 'stoke',
-    text: 'Prompts burn tokens. Click the fire a few times: it keeps the laptop charged.',
+    text: 'Stoke the fire three times to earn tokens.',
     target: 'fire',
   },
   {
@@ -129,7 +129,6 @@ export const NEW_TIER_LINES = {
   mythic: '…That is not from here. Not from any here.',
 } as const;
 export const DEFAULT_WISH = 'let there be light';
-export const BOOT_HINT = 'type a wish, then press enter · or click';
 
 /** Ember's first reaction to each random event (prototype onEvent). */
 export const EVENT_LINES: Record<string, string> = {
