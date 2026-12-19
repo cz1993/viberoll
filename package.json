@@ -1,7 +1,7 @@
 {
   "name": "viberoll",
   "private": true,
-  "version": "0.1.3",
+  "version": "0.1.4",
   "type": "module",
   "packageManager": "pnpm@11.9.0",
   "homepage": "https://ci-zhu.com/viberoll/",
@@ -20,7 +20,9 @@
     "sim:first": "tsx src/sim/first.ts",
     "sim:away": "tsx src/sim/away.ts",
     "sim": "tsx src/sim/cli.ts",
-    "content:lint": "tsx scripts/content-lint.ts"
+    "content:lint": "tsx scripts/content-lint.ts",
+    "art:build": "tsx scripts/paint-inventory.ts",
+    "test:pulls": "tsx scripts/check-pulls.ts"
   },
   "dependencies": {
     "@fontsource-variable/cinzel": "^5.3.1",
@@ -45,7 +47,9 @@
     "eslint-config-prettier": "^10.1.8",
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.7",
+    "fast-png": "^8.0.0",
     "globals": "^17.13.0",
+    "playwright": "1.66.1",
     "prettier": "^3.9.10",
     "tsx": "^4.23.15",
     "typescript": "^5.9.3",

@@ -15,7 +15,9 @@ Spend your discoveries on a bigger squad, cheaper attempts or better checks. Gui
 
 Use the magnifier to enlarge the map, then drag or scroll to inspect discoveries. **Esc** closes the current panel. In portrait mode, panels appear along the bottom as they unlock. The lightning button changes motion settings.
 
-The models are fictional and run on game rules. No account, payment or AI service key is required. Progress stays in this browser, with up to eight hours of progress while away. Clearing site data removes the save.
+After the tutorial, choose **Skip & collect** to finish a repeat pull immediately. Turn on **Skip repeat pulls** below Prompt (under **Rules** on a phone) to do this automatically. Copies, upgrades, grounding and insight still count. New artifacts, relics and models always get a reveal.
+
+The models are fictional and run on game rules. No account, payment or AI service key is required. Progress stays in this browser. You earn tokens for up to four hours away. Maintenance and prompt banking continue for up to eight hours. Clearing site data removes the save.
 
 ## Run locally
 

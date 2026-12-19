@@ -27,6 +27,7 @@ const tabs = [
 
 export function CompactControls() {
   const hud = useGame(selectHud);
+  const canSkip = useGame((s) => s.tutorialDone);
   const banked = useGame((s) => !!s.g.banked);
   const [sheet, show] = useState<keyof typeof sheets | null>(null);
   const Body = sheet && sheets[sheet];
@@ -35,7 +36,8 @@ export function CompactControls() {
     <>
       <nav className="compact-bar" aria-label="Camp">
         {tabs.map(([key, icon, label]) => {
-          const unlocked = key === 'options' ? (hud.stop && !banked) || hud.auto || hud.quant : hud[key];
+          const unlocked =
+            key === 'options' ? canSkip || (hud.stop && !banked) || hud.auto || hud.quant : hud[key];
           if (!unlocked) return null;
           return (
             <button

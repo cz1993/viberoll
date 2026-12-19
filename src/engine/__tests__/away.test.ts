@@ -7,6 +7,21 @@ import { mk, seeds } from './helpers';
 const r16 = (over = {}) => mk({ rules: 16, ...over });
 
 describe('away cap', () => {
+  it.each([13, 14, 15, 16])(
+    'freezes the token balance at four hours without truncating other progress in rules %i',
+    (rules) => {
+      const state = mk({ rules, compute: 50, prompts: 45 });
+      const full = applyOffline(state, 14400);
+      expect(applyOffline(state, 14399).state.compute).toBeLessThan(full.state.compute);
+      for (const away of [14400.1, 14401, 28800, 86400]) {
+        const result = applyOffline(state, away);
+        expect(result.report.tokenSeconds).toBe(14400);
+        expect(result.report.tokens).toBe(full.report.tokens);
+        expect(result.state.compute).toBe(full.state.compute);
+        expect(result.state.clock).toBeCloseTo(state.clock + Math.min(away, 28800));
+      }
+    },
+  );
   it.each([13, 14, 15, 16])('keeps the 8 h cap under rules %i', (rules) => {
     const s = mk({ rules });
     expect(AWAY_CAP_BASE_S).toBe(8 * 3600);

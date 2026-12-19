@@ -140,7 +140,7 @@ console.log(
   `${seeds.length} paired seeds: ${seeds.join(', ')}. Casual stoking (0.5 clicks/s until auto-prompt, idle after). Tick 0.25 s; offline replay in 5 s chunks.`,
 );
 console.log(
-  '\nCells: median [min–max] (reached/seeds) per run, or pooled over every return of every seed. Play clock m:ss, wall clock h:mm (away time included). — means not reached, not zero. A return is a session after time away; its Fragile share covers the first 10:00 of play (all 8:00 of a commuter session). Rules 16 is the default for fresh games; both variants keep the 8 h cap.\n',
+  '\nCells: median [min–max] (reached/seeds) per run, or pooled over every return of every seed. Play clock m:ss, wall clock h:mm (away time included). — means not reached, not zero. A return is a session after time away; its Fragile share covers the first 10:00 of play (all 8:00 of a commuter session). Rules 16 is the default for fresh games; both variants replay up to 8 h and earn tokens for up to 4 h.\n',
 );
 if (chosen === 'all' || chosen === 'continuous') {
   const runs = seeds.map((seed) => {

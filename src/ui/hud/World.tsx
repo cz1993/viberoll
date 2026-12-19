@@ -252,7 +252,7 @@ export function World() {
           gr = gradeOf(g, n.id),
           col = tierVar(gr),
           old = isOld(n.id),
-          big = TV[gr] >= 3 || !!SETS[n.set]?.ultimate || n.art.startsWith('el:'),
+          big = TV[gr] >= 3 || !!SETS[n.set]?.ultimate,
           size = big ? 40 : 32,
           iconSize = big ? 24 : 12,
           lv = g.owned[n.id],

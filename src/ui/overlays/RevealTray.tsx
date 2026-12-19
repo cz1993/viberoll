@@ -1,14 +1,14 @@
 import { useEffect, useRef, useState, type MouseEvent, type CSSProperties } from 'react';
-import { AGENT, LABS, NODE, RELIC, SETS, TIER, TV, type SampleResult } from '../../engine';
+import { AGENT, NODE, RELIC, SETS, TIER, TV, type SampleResult } from '../../engine';
 import { sfx } from '../../audio/sfx';
 import { DialogLayer } from '../DialogLayer';
 import { BIG, selectPacing, useGame, type Pacing } from '../../game/store';
 import { motionOff, stageEl } from '../anim';
 import { alpha, fmtC, tierVar } from '../format';
-import { posOf } from '../../world/pos';
+import { pullDestination } from '../../world/pos';
+import { repeatsOnly } from '../../game/pulls';
 import { worldFx } from '../../world/worldFx';
 import { Icon } from '../Icon';
-import { ArtifactArt } from '../art/ArtifactArt';
 import { isolateRevealCard, revealEase, setRevealControls } from './revealControls';
 import { pitchLadderStep, revealSound, revealTiming, SHAKE_PERIOD_MS, splitFlipCurve } from './revealTiming';
 
@@ -94,7 +94,7 @@ class TraySeq {
   }
 
   show(): void {
-    const kr: Record<string, number> = { caught: 0, leak: 1, refine: 2, discovery: 3, agent: 4 };
+    const kr: Record<string, number> = { caught: 0, leak: 1, refine: 2, discovery: 3, agent: 4, relic: 5 };
     const all = this.results
       .slice()
       .sort(
@@ -106,7 +106,11 @@ class TraySeq {
     const bad = all.filter((x) => isBad({ res: x })),
       hits = all.filter((x) => !isBad({ res: x })),
       sb = bad.slice(-12),
-      sh = hits.slice(-10);
+      // Keep discoveries over copies even when a lower-tier find arrived on an early pass.
+      selected = new Set(
+        [...hits.filter((r) => r.kind === 'refine'), ...hits.filter((r) => r.kind !== 'refine')].slice(-10),
+      ),
+      sh = hits.filter((r) => selected.has(r));
     this.cards = [...sb, ...sh].map((res, idx) => ({
       res,
       idx,
@@ -280,7 +284,7 @@ class TraySeq {
     if (i != null) this.revealCard(i);
   }
   tapCard(i: number): void {
-    if (this.leaving) return;
+    if (this.leaving || this.done) return;
     if (this.phase === 'scan') {
       this.fastScan();
       return;
@@ -442,6 +446,7 @@ class TraySeq {
         segments.before,
         () => {
           inner.style.transform = 'rotateY(90deg)';
+          inner.dataset.front = 'true';
           this.at(timing.hitStop, () => {
             this.play(
               inner,
@@ -456,7 +461,7 @@ class TraySeq {
   }
   /** The cards fly home to where they land in the world; then the results commit. */
   collect(): void {
-    if (this.leaving) return;
+    if (this.leaving || this.done) return;
     if (this.phase === 'scan') {
       this.fastScan();
       return;
@@ -468,22 +473,25 @@ class TraySeq {
     this.leaving = true;
     useGame.getState().tutHit('collect');
     const g = useGame.getState().g;
-    const targetOf = (x: SampleResult): readonly [number, number] => {
-      if (x.kind === 'leak') return x.quirk.at;
-      if (x.kind === 'agent' || x.kind === 'caught') return [720, 392];
-      return x.id ? posOf(g, x.id) : [720, 392];
-    };
-    let maxT = motionOff() ? 0 : 460;
-    if (!motionOff())
-      this.cardEls().forEach((el, k) => {
-        const c = this.cards[+(el.dataset.card ?? -1)];
-        if (!c) return;
-        const delay = k * 50,
-          t = targetOf(c.res),
-          p = worldFx.stagePoint(el),
-          cardScale = worldFx.stageRect(el).w / el.offsetWidth || 1,
-          dx = (t[0] - p[0]) / cardScale,
-          dy = (t[1] - p[1]) / cardScale;
+    const flying = motionOff() ? [] : this.cardEls();
+    // Arm completion before any optional effect. A failed Web Animation must never lock the next prompt.
+    const duration = flying.length ? 640 + (flying.length - 1) * 50 : 0;
+    this.at(duration, () => {
+      this.done = true;
+      useGame.getState().finishReveal();
+    });
+    this.sync();
+    if (this.cards.some((c) => !isBad(c))) sfx('collect');
+    flying.forEach((el, k) => {
+      const c = this.cards[+(el.dataset.card ?? -1)];
+      if (!c) return;
+      const delay = k * 50,
+        t = pullDestination(g, c.res),
+        p = worldFx.stagePoint(el),
+        cardScale = worldFx.stageRect(el).w / el.offsetWidth || 1,
+        dx = (t[0] - p[0]) / cardScale,
+        dy = (t[1] - p[1]) / cardScale;
+      try {
         el.animate(
           [
             { transform: 'none', opacity: 1 },
@@ -496,13 +504,10 @@ class TraySeq {
           ],
           { duration: 640, delay, fill: 'forwards', easing: revealEase(el, '--ease-exit') },
         );
-        maxT = Math.max(maxT, delay + 640);
-      });
-    if (this.cards.some((c) => !isBad(c))) sfx('collect');
-    this.sync();
-    this.at(maxT, () => {
-      this.done = true;
-      useGame.getState().finishReveal();
+      } catch {
+        // The reward already landed. Hide the card if this browser could not animate its flight.
+        el.style.opacity = '0';
+      }
     });
   }
 }
@@ -569,7 +574,7 @@ function Tray() {
   const done = T.phase === 'done';
   const foot = [
     T.phase === 'scan'
-      ? 'Checking cards… Tap to skip'
+      ? 'Checking cards… Tap to fast-forward'
       : !anyHit
         ? 'No discoveries this time'
         : waiting
@@ -671,6 +676,19 @@ function Tray() {
           ))}
         </div>
         <div className="tray-actions" style={{ opacity: trayOpacity }}>
+          {!tutorial && !T.leaving && !done && repeatsOnly(rv.results) && (
+            <button
+              type="button"
+              className="skip-pulls"
+              onClick={(e) => {
+                e.stopPropagation();
+                seq.current?.dispose();
+                useGame.getState().skipRepeatReveal();
+              }}
+            >
+              <Icon name="check-double" size={19} /> Skip &amp; collect
+            </button>
+          )}
           {waiting && hits.length > 1 && (
             <button
               className="gold-btn"
@@ -727,7 +745,7 @@ function TrayCard({
 }) {
   const res = c.res,
     bad = isBad(c),
-    n = res.kind !== 'caught' && res.kind !== 'leak' && res.kind !== 'agent' && res.id ? NODE[res.id] : null;
+    n = (res.kind === 'refine' || res.kind === 'discovery') && res.id ? NODE[res.id] : null;
   const hint = c.scanned && !bad ? tierVar(res.tier) : 'var(--text-muted)';
   const tapme = phase === 'await' && !bad && !c.flipped && !c.revealing;
   let color = tierVar(res.tier),
@@ -737,8 +755,7 @@ function TrayCard({
     sub = '',
     subColor = 'var(--text-sec)',
     upText = '',
-    art: string | null = 'x',
-    av: { color: string; icon: string; size: string } | null = null;
+    art = 'sparkles';
   if (res.kind === 'relic') {
     const rl = RELIC[res.id],
       col = tierVar('mythic');
@@ -758,8 +775,7 @@ function TrayCard({
     title = a.name;
     sub = `bench ${a.bench}`;
     subColor = col;
-    art = null;
-    av = { color: LABS[a.lab].color, icon: LABS[a.lab].icon, size: a.size };
+    art = `model-${a.id}`;
   } else if (res.kind === 'refine') {
     const gc = tierVar(res.upgraded && res.toGrade ? res.toGrade : res.tier);
     color = gc;
@@ -802,7 +818,11 @@ function TrayCard({
       }}
       style={{ '--reveal-tier': hint, '--reveal-glow': glow } as CSSProperties}
     >
-      <span data-inner="1" style={{ transform: c.flipped ? 'rotateY(180deg)' : 'rotateY(0deg)' }}>
+      <span
+        data-inner="1"
+        data-front={c.flipped || undefined}
+        style={{ transform: c.flipped ? 'rotateY(180deg)' : 'rotateY(0deg)' }}
+      >
         <span data-back="1" className={`face reveal-material${res.kind === 'relic' ? ' relic-rim' : ''}`}>
           <span className="mystery-sigil px" style={{ color: hint }}>
             ?
@@ -820,14 +840,7 @@ function TrayCard({
             {label}
           </span>
           <span className="pull-art">
-            {av ? (
-              <span style={{ color: av.color }}>
-                <Icon name={av.icon} size={38} />
-                <small>{av.size}</small>
-              </span>
-            ) : (
-              art && <ArtifactArt name={art} size={52} />
-            )}
+            <Icon name={art} size={72} />
           </span>
           <strong className="pull-name">{title}</strong>
           {n && res.kind === 'discovery' && <span className="pull-blurb">{n.blurb}</span>}

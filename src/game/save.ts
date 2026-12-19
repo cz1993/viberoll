@@ -17,6 +17,7 @@ export interface SaveFile {
   sound: boolean;
   /** Player's motion preference; null follows the OS setting. */
   reduceMotion?: boolean | null;
+  skipRepeats?: boolean;
   tutorialDone: boolean;
   tutorialStep?: number;
   tutStokes?: number;
@@ -82,6 +83,7 @@ export function loadSave(storage: SaveStorage | null): SaveFile | null {
       hudReleased: true,
       sound: data.sound ?? true,
       reduceMotion: data.reduceMotion ?? null,
+      skipRepeats: data.skipRepeats === true,
       tutorialDone: data.tutorialDone ?? false,
       tutorialStep: data.tutorialStep,
       tutStokes: data.tutStokes,

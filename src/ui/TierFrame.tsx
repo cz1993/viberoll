@@ -31,8 +31,7 @@ export function TierFrame({
   size: number;
   glyphSize: 12 | 24 | 48;
 }) {
-  // Element badges contain two text rows; their smallest well must contain both rows.
-  const plateSize = art.startsWith('el:') ? Math.max(16, glyphSize) : glyphSize;
+  const plateSize = glyphSize;
   // Enlarge the diamond, never the glyph: its inner stroke must clear the square's corners.
   // Round up to an even size to keep the overflowing rim centred on whole pixels (44 → 56).
   const rimSize =

@@ -17,9 +17,10 @@ describe('away measurement', () => {
     30000,
   );
 
-  // The same, for the session schedules: play, close the game, replay offline on return.
+  // Generated with the v0.1.3 simulation. For long absences, take the token balance at
+  // four hours and all other state from the full replay before starting the next session.
   it.each(baseline.schedule)(
-    'keeps a scheduled rules-15 run byte-identical for $schedule / $hours h / seed $seed',
+    'matches the four-hour token baseline in rules 15 for $schedule / $hours h / seed $seed',
     ({ schedule, hours, seed, bot, sha256 }) => {
       const r = simulate({
         hours,

@@ -1,5 +1,16 @@
 // Stage positions for world objects: artifacts of earlier ages sit in the old quarter near the fire (worldPos).
-import { CLUSTERS, NODE, NODE_AT, SETS, WORLD, worldPos, type State } from '../engine';
+import {
+  RELICS,
+  relicPos,
+  type SampleResult,
+  CLUSTERS,
+  NODE,
+  NODE_AT,
+  SETS,
+  WORLD,
+  worldPos,
+  type State,
+} from '../engine';
 import type { Pt } from './parts';
 
 export const posOf = (g: State, id: string): Pt => {
@@ -14,3 +25,20 @@ export const clusterOf = (setId: string, viewAge = 0): Pt => {
   const p = worldPos(c, S.age, viewAge);
   return [p[0], p[1]];
 };
+
+/** Relics orbit the fire. Their IDs can also be ordinary node IDs (coin and compiler). */
+export function pullDestination(g: State, result: SampleResult): readonly [number, number] {
+  switch (result.kind) {
+    case 'relic': {
+      const slot = RELICS.findIndex((r) => r.id === result.id);
+      if (slot >= 0) return relicPos(slot);
+      break;
+    }
+    case 'leak':
+      return result.quirk.at;
+    case 'discovery':
+    case 'refine':
+      if (result.id && NODE[result.id]) return posOf(g, result.id);
+  }
+  return [720, 392];
+}

@@ -179,6 +179,14 @@
 [data-compact] .tray-actions {
   min-height: 155px;
 }
+[data-compact] .skip-pulls {
+  min-height: 60px;
+  font-size: 20px;
+}
+[data-compact] .reveal-tray:not([data-size='large']) .skip-pulls {
+  min-height: 74px;
+  font-size: 23px;
+}
 [data-compact] .skip-guide {
   font-size: 17px;
   padding: 6px;
@@ -204,7 +212,7 @@
   --panel-scale: 1.65;
 }
 [data-compact] [data-panel='squad'] {
-  --panel-scale: 1.32;
+  --panel-scale: 1.94;
 }
 [data-compact] [data-panel='hallucination'],
 [data-compact] [data-panel='debt'] {

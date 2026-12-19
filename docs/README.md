@@ -16,3 +16,9 @@ The engine owns progression. Keep changes to random draws covered by tests with 
 4. Attach the archive to the corresponding GitHub release for the reviewed commit. Update the versioned archive URL and npm lockfile in [ci-zhu-profile](https://github.com/cz1993/ci-zhu-profile). Test the combined site before deploying it.
 
 To roll back, restore the last working archive URL and lockfile and deploy the profile again. Check that the earlier version can read current saves before rolling back a save format change.
+
+## Pull and artwork checks
+
+Run `pnpm art:build` after changing the drawings in `src/ui/art/`. Commit the regenerated `inventory.png` alongside the source. The inventory tests compare its decoded pixels to every artifact, relic and model and check for duplicate images.
+
+For the browser regression, run `pnpm exec playwright install chromium webkit` once. Run `pnpm build` and `pnpm test:pulls`. The check serves the built game on loopback and opens fresh browser contexts with seeded saves. It collects Starfall alloy, rolls another Until budget, checks map centering and tries both ways of skipping repeat pulls. The WebKit case simulates a failed card flight. Set `CHROME_CHANNEL=chrome` to use an installed Chrome for the Chromium cases.
