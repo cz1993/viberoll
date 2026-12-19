@@ -706,16 +706,6 @@ p {
   animation: bubbleIn 0.22s cubic-bezier(0.2, 0.8, 0.2, 1.2) both;
 }
 
-/* Both pages must opt in when a player follows the profile's game link. */
-@media (prefers-reduced-motion: no-preference) {
-  @view-transition {
-    navigation: auto;
-  }
-  ::view-transition-group(root) {
-    animation-duration: 0.26s;
-  }
-}
-
 /* Reduced motion: the player's toggle wins; otherwise the OS preference. Looping and entrance animations stop. */
 .stage[data-motion='off'] *,
 .stage[data-motion='off'] *::before,
